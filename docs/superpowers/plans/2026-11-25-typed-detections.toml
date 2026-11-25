@@ -1,0 +1,22 @@
+title = "Lossless detection registry migration"
+goal = "Keep only rule rows in JSON, types in JSON Schema, and research and annex metadata in TOML. Do not store materialized views, counts or checksums of the current rows."
+baseline = "9af7bfc2a438f855db5f2f8f97dcf15cf9608f59"
+constraints = ["No network or new dependencies for reading the registry", "Preserve all upstream observations, triage, release evidence and selector ordering", "No tracked Markdown or plain-text documents, including this plan"]
+
+[[tasks]]
+title = "Split the registry and reconstruct the old values"
+files = ["docs/detections.json", "docs/detections.schema.json", "docs/annex.toml", "docs/research.toml", "tools/registry.py"]
+steps = ["Save the baseline outside the repo with git show <baseline>:docs/detections.json. Assert every new top-level property is a full detection ID.", "Define closed row, Sonar, impact, work, research and annex types. Keep both status vocabularies and define ordered phase IDs and names in the schema.", "Group identical (rationale with {name}, phase, confidence) research conclusions under stable IDs. Store methods and per-key fixture evidence in research.toml. Store provenance, gates, language lookup and phase-to-initial-status policy in annex.toml.", "For each rule retain the independent Sonar values, research ID, positive catalog membership and work overrides. Reconstruct repo from the full ID, language from repo, and langName from language. Absence of a sparse flag/list means false/empty; never infer work releases from the baseline tag.", "Emit a read-only expanded inventory with Python 3.11+ tomllib. Recompute the sorted-ID SHA-256 (UTF-8, final newline) and count only in that view."]
+verify = "python3 tools/registry.py | jq -e --slurpfile old /tmp/conarlint-registry-before.json '. == ($old[0] | del(.\"$schema\"))'"
+
+[[tasks]]
+title = "Reconnect validation, selection and release evidence"
+files = ["tests/registry.py", "tests/check-roadmap.sh", "docs/next-task.jq", "flake.nix"]
+steps = ["Validate rows plus both parsed TOML inputs against the schema; refuse duplicate IDs, dangling references and mismatched goldens.", "Feed the expanded view to the jq selector. Preserve actionable states, preferred/strict language, ordered phases and tie breakers.", "During the Git audit compare expanded upstream rows and provenance against catalog.gitBlob rather than saving the derived key digest. Keep the release tag replay."]
+verify = "nix flake check --no-update-lock-file && nix run .#check-roadmap"
+
+[[tasks]]
+title = "Replace prose files and enforce the format policy"
+files = ["README.toml", "docs/superpowers/plans/2026-11-25-first-release.toml", "tests/formats.py", "flake.nix"]
+steps = ["Convert the existing README sections, commands, links and fixture boundaries to TOML; update the registry usage and audit contract.", "Convert the three historical release-plan steps to an ordered TOML array.", "Check the files in the flake source against the supported formats; reject untyped extensions at any depth and parse the TOML documents. Exercise the gate on a forbidden file as well as the clean tree."]
+verify = "nix flake check --no-update-lock-file"
