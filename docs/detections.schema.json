@@ -2,7 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Conarlint detection registry",
   "type": "object",
-  "required": ["formatVersion", "catalog", "research", "baselineRelease", "completionGate", "phases", "statuses", "detections"],
+  "required": ["formatVersion", "catalog", "research", "baselineRelease", "completionGate", "phases", "detections"],
+  "additionalProperties": false,
   "properties": {
     "$schema": {"const": "./detections.schema.json"},
     "formatVersion": {"const": 1},
@@ -14,23 +15,43 @@
     "baselineRelease": {"type":"string"},
     "completionGate": {"type":"object","required":["fixtures","reference","release","evidence"],"additionalProperties":{"type":"string"}},
     "phases": {"type":"array","minItems":1,"items":{"type":"object","required":["id","name","gate"],"additionalProperties":{"type":"string","minLength":1}}},
-    "statuses": {"type":"object","propertyNames":{"$ref":"#/$defs/status"},"additionalProperties":{"type":"string","minLength":1}},
     "detections": {"type":"object","propertyNames":{"pattern":"^[^:\\s]+:[^:\\s]+$"},"additionalProperties":{"$ref":"#/$defs/detection"}}
   },
   "$defs": {
-    "status": {"enum":["ready","backlog","needs_spec","conditional","implemented","completed","deferred","not_planned"]},
+    "sonarStatus": {
+      "description": "Lifecycle of the upstream Sonar rule, independent of profile activation.",
+      "oneOf": [
+        {"const":"BETA", "description":"Recently implemented by Sonar, with limited user feedback about false positives and missed findings."},
+        {"const":"READY", "description":"Sonar considers the rule ready for production use."},
+        {"const":"DEPRECATED", "description":"Sonar discourages use of this obsolete or superseded rule."},
+        {"const":"REMOVED", "description":"Sonar no longer provides this rule in its analyzer."}
+      ]
+    },
+    "workStatus": {
+      "description": "Implementation and release state of the detection in Conarlint.",
+      "oneOf": [
+        {"const":"backlog", "description":"File-local candidate; not scheduled or proven."},
+        {"const":"needs_spec", "description":"Do not estimate until a reproducible rule specification is available."},
+        {"const":"conditional", "description":"Do not schedule until the phase prerequisite is demonstrated for this rule."},
+        {"const":"ready", "description":"Reviewed for implementation: behavior, reference analyzer and golden boundaries are known."},
+        {"const":"implemented", "description":"Implemented in the working version and checked against the reference analyzer; no tagged release claimed."},
+        {"const":"completed", "description":"Shipped in the named release and exercised against the reference analyzer."},
+        {"const":"deferred", "description":"Deprecated in this snapshot; no implementation planned unless historical compatibility is required."},
+        {"const":"not_planned", "description":"Catalogued for coverage, not planned as a standalone detector."}
+      ]
+    },
     "detection": {
       "type":"object", "required":["sonar","feasibility","work"], "additionalProperties":false,
       "properties": {
         "sonar": {"type":"object","required":["lang","name","status"],"properties":{
-          "lang":{"type":"string","minLength":1}, "name":{"type":"string","minLength":1}, "status":{"type":"string","minLength":1}, "key":false
+          "lang":{"type":"string","minLength":1}, "name":{"type":"string","minLength":1}, "status":{"$ref":"#/$defs/sonarStatus"}, "key":false
         }},
         "feasibility": {"type":"object","required":["phase","confidence","rationale","inHoonarqubeCatalog"],"additionalProperties":false,"properties":{
           "phase":{"type":"string"}, "confidence":{"enum":["low","medium","high"]}, "rationale":{"type":"string","minLength":1},
           "inHoonarqubeCatalog":{"type":"boolean"}, "fixture":{"type":"string","pattern":"^https://github.com/SonarSource/"}
         }},
         "work": {"type":"object","required":["status"],"additionalProperties":false,"properties":{
-          "status":{"$ref":"#/$defs/status"}, "priority":{"type":"integer","minimum":1}, "pilot":{"type":"string","minLength":1}, "release":{"type":"string","minLength":1}
+          "status":{"$ref":"#/$defs/workStatus"}, "priority":{"type":"integer","minimum":1}, "pilot":{"type":"string","minLength":1}, "release":{"type":"string","minLength":1}
         }, "if":{"properties":{"status":{"const":"completed"}}}, "then":{"required":["release"]}, "else":{"not":{"required":["release"]}}}
       }
     }

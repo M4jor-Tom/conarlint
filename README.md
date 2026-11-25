@@ -23,7 +23,7 @@ The input defaults to the current directory. The scanner reads `.py`, `.js`, `.j
 
 ## Select the next detection
 
-The [registry](docs/detections.json) is keyed by the **full** detection ID, e.g. `.detections["python:S1142"]`. Each record separates upstream `sonar` metadata, `feasibility`, and Conarlint `work`; Sonar's `READY` is not Conarlint's `ready`.
+The [registry](docs/detections.json) is keyed by the **full** detection ID, e.g. `.detections["python:S1142"]`. Each record separates upstream `sonar` metadata, `feasibility`, and Conarlint `work`; Sonar's `READY` is not Conarlint's `ready`. To list both vocabularies and their meanings, run `jq '."$defs" | {sonar: .sonarStatus.oneOf, work: .workStatus.oneOf}' docs/detections.schema.json`.
 
 ```sh
 jq -c --arg preferLang rust -f docs/next-task.jq docs/detections.json

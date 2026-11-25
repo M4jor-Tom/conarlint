@@ -26,8 +26,8 @@ assert sha256(''.join(k + '\n' for k in sorted(rules)).encode()).hexdigest() == 
 phases = [p['id'] for p in registry['phases']]
 assert phases == ['candidate_local', 'needs_semantics', 'needs_specialist', 'not_standalone', 'defer_status', 'needs_spec'], 'phase order differs'
 for key, row in rules.items():
-    phase, status = row['feasibility']['phase'], row['work']['status']
-    assert phase in phases and status in registry['statuses'], key
+    phase = row['feasibility']['phase']
+    assert phase in phases, key
     assert (phase == 'defer_status') == (row['sonar']['status'] == 'DEPRECATED'), key
 implemented = {k for k, v in rules.items() if v['work']['status'] in ('completed', 'implemented')}
 assert implemented == {g['rule'] for g in goldens}, 'registry/golden rule sets differ'

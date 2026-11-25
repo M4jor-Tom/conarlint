@@ -53,16 +53,6 @@
       "gate": "Obtain a versioned definition, default parameters, and a reference case that distinguishes compliant from noncompliant input. Then reclassify; an ambiguous title is not an implementation ticket."
     }
   ],
-  "statuses": {
-    "completed": "Shipped in the named release and exercised against the reference analyzer.",
-    "implemented": "Implemented in the working version and checked against the reference analyzer; no tagged release claimed.",
-    "backlog": "File-local candidate; not scheduled or proven.",
-    "conditional": "Do not schedule until the phase prerequisite is demonstrated for this rule.",
-    "not_planned": "Catalogued for coverage, not planned as a standalone detector.",
-    "deferred": "Deprecated in this snapshot; no implementation planned unless historical compatibility is required.",
-    "needs_spec": "Do not estimate until a reproducible rule specification is available.",
-    "ready": "Reviewed for implementation: behavior, reference analyzer and golden boundaries are known."
-  },
   "detections": {
     "Web:AvoidCommentedOutCodeCheck": {
       "sonar": {
