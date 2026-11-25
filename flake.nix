@@ -76,8 +76,12 @@
         };
       };
       checks.${system} = {
-        roadmap = pkgs.runCommand "conarlint-roadmap-check" {} ''
-          ${pkgs.jq}/bin/jq -se -f ${./tests/roadmap.jq} ${./community-rules.json} ${./goldens/expected.json} ${./docs/roadmap.json} ${./docs/research/rule-feasibility.json} > $out
+        roadmap = pkgs.runCommand "conarlint-registry-check" {
+          nativeBuildInputs = [ pkgs.jq (pkgs.python3.withPackages (ps: [ ps.jsonschema ])) ];
+        } ''
+          python ${./tests/registry.py} ${./docs/detections.json} ${./docs/detections.schema.json} ${./goldens/expected.json}
+          python ${./tests/next-task.py} ${./docs/next-task.jq}
+          touch $out
         '';
         release = pkgs.runCommand "conarlint-release-tests" {} ''
           ${pkgs.python3}/bin/python -I ${./tests/release.py} ${conarlint}/bin/conarlint ${./goldens}
