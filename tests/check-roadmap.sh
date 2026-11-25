@@ -1,0 +1,24 @@
+# Run via nix run .#check-roadmap from the Git checkout. Requires local release tags.
+set -euo pipefail
+export LC_ALL=C
+cd "$(git rev-parse --show-toplevel)"
+nix flake check --no-update-lock-file .
+root_uri=$(python3 -c 'from pathlib import Path; print("git+" + Path.cwd().as_uri())')
+claims=$(jq -er '[.phases[].checks[] | select(.status == "completed")] | group_by(.release) | map({tag: .[0].release, keys: map(.key)})' docs/roadmap.json)
+while IFS= read -r claim; do
+  tag=$(jq -r .tag <<< "$claim")
+  ref="refs/tags/$tag"
+  git check-ref-format "$ref"
+  rev=$(git rev-parse --verify "$ref^{commit}") || { echo "Missing release tag: $tag" >&2; exit 1; }
+  git merge-base --is-ancestor "$rev" HEAD || { echo "$tag ($rev) is not in HEAD's history" >&2; exit 1; }
+  flake="$root_uri?rev=$rev"
+  nix flake check --no-update-lock-file "$flake"
+  source=$(nix flake prefetch --no-update-lock-file --json "$flake" | jq -er .storePath)
+  bin=$(nix build --no-update-lock-file --no-link --print-out-paths "$flake")/bin/conarlint
+  [[ $("$bin" --version) == "conarlint ${tag#v}" ]] || { echo "Binary version disagrees with tag $tag" >&2; exit 1; }
+  jq -en --argjson claim "$claim" --slurpfile manifest "$source/goldens/expected.json" '
+    ($claim.keys - ($manifest[0] | map(.rule) | unique)) as $missing |
+    if $missing == [] then true else error("\($claim.tag) lacks claimed rules: \($missing)") end' >/dev/null
+  python3 -I tests/release.py "$bin" "$source/goldens"
+  printf 'Verified %s at %s\n' "$tag" "$rev"
+done < <(jq -c '.[]' <<< "$claims")

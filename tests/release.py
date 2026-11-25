@@ -20,11 +20,22 @@ with tempfile.TemporaryDirectory(prefix='repo with spaces ') as tmp:
     assert scan(tmp) == []
     shutil.copytree(goldens, repo / 'goldens')
     rules = {row['rule'] for row in oracle}
-    assert len(rules) == 3
+    help_text = subprocess.check_output([binary, '--help'], text=True)
+    registry, = [line.removeprefix('Rules: ').split(', ') for line in help_text.splitlines() if line.startswith('Rules: ')]
+    assert sorted(registry) == sorted(rules), f'CLI rules and golden rules differ: {sorted(set(registry) ^ rules)}'
+    assert len({r['path'] for r in oracle}) == len(oracle), 'each rule must own its golden files'
     expected = []
     for rule in sorted(rules):
         rows = [row for row in oracle if row['rule'] == rule]
-        assert {Path(r['path']).name: len(r['issues']) for r in rows} == {'valid.py': 0, 'invalid.py': 1}
+        paths = [Path(r['path']) for r in rows]
+        assert len(paths) == 2 and {p.stem for p in paths} == {'valid', 'invalid'}, f'{rule}: expected valid and invalid fixtures'
+        assert len({(p.parent, p.suffix) for p in paths}) == 1, f'{rule}: expected sibling fixtures of the same language'
+        for row in rows:
+            path = Path(row['path'])
+            assert path.parts[0] == 'goldens' and '..' not in path.parts, f'{rule}: invalid fixture path: {path}'
+            fixture = goldens.joinpath(*path.parts[1:])
+            assert fixture.is_file() and fixture.resolve() == goldens.resolve().joinpath(*path.parts[1:]), f'{rule}: missing or linked fixture: {path}'
+            assert isinstance(row['issues'], list) and bool(row['issues']) == (path.stem == 'invalid'), f'{rule}: wrong expected findings: {path}'
         findings = [dict(rule=rule, path=row['path'], **{k: v for k, v in issue.items() if k != 'secondary'})
                     for row in rows for issue in row['issues']]
         assert scan('--rule', rule, tmp) == findings, rule
@@ -36,4 +47,4 @@ with tempfile.TemporaryDirectory(prefix='repo with spaces ') as tmp:
     for args in [['--rule', 'python:unknown', tmp], [str(repo/'missing')]]:
         p = subprocess.run([binary, *args], capture_output=True)
         assert p.returncode == 2 and not p.stdout and p.stderr, args
-print('Passed: three isolated rules, six fixtures, combined repository, empty/ignored inputs and CLI errors')
+print(f'Passed: {len(rules)} CLI rules, {len(oracle)} fixtures, combined repository, empty/ignored inputs and CLI errors')

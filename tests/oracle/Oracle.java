@@ -22,7 +22,7 @@ class Oracle {
   }
   public static void main(String[] args) {
     var results = new JsonArray();
-    for (PythonCheck check : List.of(new NestedConditionalExpressionCheck(), new TrailingWhitespaceCheck(), new OneStatementPerLineCheck())) {
+    for (PythonCheck check : List.of(new NestedConditionalExpressionCheck(), new TrailingWhitespaceCheck(), new OneStatementPerLineCheck(), new TooManyReturnsCheck())) {
       String key = check.getClass().getAnnotation(Rule.class).key();
       for (String name : List.of("valid", "invalid")) {
         var file = new File("goldens/" + key + "/" + name + ".py");

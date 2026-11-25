@@ -55,5 +55,154 @@
         "line": 2
       }
     ]
+  },
+  {
+    "rule": "python:S1142",
+    "path": "goldens/S1142/valid.py",
+    "issues": []
+  },
+  {
+    "rule": "python:S1142",
+    "path": "goldens/S1142/invalid.py",
+    "issues": [
+      {
+        "message": "This function has 4 returns or yields, which is more than the 3 allowed.",
+        "startLine": 1,
+        "startColumn": 4,
+        "endLine": 1,
+        "endColumn": 8,
+        "secondary": [
+          {
+            "message": "\"return\" statement.",
+            "startLine": 3,
+            "startColumn": 8,
+            "endLine": 3,
+            "endColumn": 20
+          },
+          {
+            "message": "\"return\" statement.",
+            "startLine": 5,
+            "startColumn": 8,
+            "endLine": 5,
+            "endColumn": 21
+          },
+          {
+            "message": "\"return\" statement.",
+            "startLine": 7,
+            "startColumn": 8,
+            "endLine": 7,
+            "endColumn": 21
+          },
+          {
+            "message": "\"return\" statement.",
+            "startLine": 8,
+            "startColumn": 4,
+            "endLine": 8,
+            "endColumn": 19
+          }
+        ]
+      },
+      {
+        "message": "This function has 4 returns or yields, which is more than the 3 allowed.",
+        "startLine": 11,
+        "startColumn": 4,
+        "endLine": 11,
+        "endColumn": 10,
+        "secondary": [
+          {
+            "message": "\"return\" statement.",
+            "startLine": 12,
+            "startColumn": 4,
+            "endLine": 12,
+            "endColumn": 11
+          },
+          {
+            "message": "\"return\" statement.",
+            "startLine": 13,
+            "startColumn": 4,
+            "endLine": 13,
+            "endColumn": 11
+          },
+          {
+            "message": "\"return\" statement.",
+            "startLine": 14,
+            "startColumn": 4,
+            "endLine": 14,
+            "endColumn": 11
+          },
+          {
+            "message": "\"return\" statement.",
+            "startLine": 15,
+            "startColumn": 4,
+            "endLine": 15,
+            "endColumn": 11
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "javascript:S121",
+    "path": "goldens/javascript/S121/valid.js",
+    "issues": []
+  },
+  {
+    "rule": "javascript:S121",
+    "path": "goldens/javascript/S121/invalid.js",
+    "issues": [
+      {
+        "message": "Expected { after 'if' condition.",
+        "startLine": 3,
+        "startColumn": 4,
+        "endLine": 6,
+        "endColumn": 18
+      },
+      {
+        "message": "Expected { after 'if' condition.",
+        "startLine": 4,
+        "startColumn": 6,
+        "endLine": 4,
+        "endColumn": 21
+      },
+      {
+        "message": "Expected { after 'else'.",
+        "startLine": 6,
+        "startColumn": 6,
+        "endLine": 6,
+        "endColumn": 18
+      },
+      {
+        "message": "Expected { after 'while' condition.",
+        "startLine": 7,
+        "startColumn": 22,
+        "endLine": 7,
+        "endColumn": 23
+      }
+    ]
+  },
+  {
+    "rule": "typescript:S121",
+    "path": "goldens/typescript/S121/valid.ts",
+    "issues": []
+  },
+  {
+    "rule": "typescript:S121",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "issues": [
+      {
+        "message": "Expected { after 'for-of'.",
+        "startLine": 4,
+        "startColumn": 4,
+        "endLine": 4,
+        "endColumn": 19
+      },
+      {
+        "message": "Expected { after 'if' condition.",
+        "startLine": 5,
+        "startColumn": 21,
+        "endLine": 5,
+        "endColumn": 29
+      }
+    ]
   }
 ]

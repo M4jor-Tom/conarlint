@@ -1,12 +1,20 @@
+mod s121;
+
 use ignore::WalkBuilder;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, env, error::Error, fs, io, path::Path, process::Command};
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
-const RULES: [&str; 3] = ["python:S1131", "python:OneStatementPerLine", "python:S3358"];
-const HELP: &str =
-    "conarlint [--rule KEY] [REPOSITORY]\nPrint Python findings as JSON. Default directory: .";
+const RULES: [&str; 6] = [
+    "python:S1131",
+    "python:OneStatementPerLine",
+    "python:S3358",
+    "python:S1142",
+    "typescript:S121",
+    "javascript:S121",
+];
+const HELP: &str = "conarlint [--rule KEY] [REPOSITORY]\nPrint Python, TypeScript and JavaScript findings as JSON. Default directory: .";
 
 #[derive(Deserialize)]
 struct Report {
@@ -57,7 +65,8 @@ fn findings(root: &Path, file: File, selected: Option<&str>) -> Result<Vec<Value
             RULES.contains(&i.rule_key.as_str()) && selected.is_none_or(|s| s == i.rule_key)
         })
         .collect();
-    let source = if issues.iter().any(|i| i.rule_key == "python:S3358") {
+    let has_range = |key: &str| matches!(key, "python:S3358" | "python:S1142");
+    let source = if issues.iter().any(|i| has_range(&i.rule_key)) {
         fs::read_to_string(root.join(&file.path))?
             .replace("\r\n", "\n")
             .replace('\r', "\n")
@@ -68,7 +77,7 @@ fn findings(root: &Path, file: File, selected: Option<&str>) -> Result<Vec<Value
     for issue in issues {
         let mut row = json!({"rule": issue.rule_key, "path": file.path, "message": issue.message});
         let Range { start, end } = issue.range;
-        if issue.rule_key == "python:S3358" {
+        if has_range(&issue.rule_key) {
             row["startLine"] = start.line.into();
             row["startColumn"] = utf16_column(&lines, &start)?.into();
             row["endLine"] = end.line.into();
@@ -87,6 +96,7 @@ fn scan(root: &Path, selected: Option<&str>) -> Result<Vec<Value>> {
         return Err(format!("not a directory: {}", root.display()).into());
     }
     let mut paths = Vec::new();
+    let mut scripts = Vec::new();
     let walker = WalkBuilder::new(root)
         .hidden(false)
         .parents(false)
@@ -95,24 +105,31 @@ fn scan(root: &Path, selected: Option<&str>) -> Result<Vec<Value>> {
         .filter_entry(|e| {
             !matches!(
                 e.file_name().to_str(),
-                Some(".git" | ".venv" | "__pycache__")
+                Some(".git" | ".venv" | "__pycache__" | "node_modules")
             )
         })
         .build();
     for entry in walker {
         let entry = entry?;
-        if entry.file_type().is_some_and(|t| t.is_file())
-            && entry.path().extension().is_some_and(|ext| ext == "py")
-        {
-            paths.push(
-                entry
-                    .path()
-                    .strip_prefix(root)?
-                    .to_str()
-                    .ok_or("non-UTF-8 Python path")?
-                    .to_owned(),
-            );
+        if !entry.file_type().is_some_and(|t| t.is_file()) {
+            continue;
         }
+        let path = entry.path();
+        let dest = if path.extension().is_some_and(|e| e == "py")
+            && selected.is_none_or(|k| k.starts_with("python:"))
+        {
+            &mut paths
+        } else if s121::rule(path).is_some_and(|k| selected.is_none_or(|s| s == k)) {
+            &mut scripts
+        } else {
+            continue;
+        };
+        dest.push(
+            path.strip_prefix(root)?
+                .to_str()
+                .ok_or("non-UTF-8 source path")?
+                .to_owned(),
+        );
     }
     paths.sort();
     let mut out = Vec::new();
@@ -149,6 +166,11 @@ fn scan(root: &Path, selected: Option<&str>) -> Result<Vec<Value>> {
             out.extend(findings(root, file, selected)?);
         }
     }
+    scripts.sort();
+    for batch in scripts.chunks(24) {
+        out.extend(s121::scan(root, batch)?);
+    }
+    out.sort_by(|a, b| a["path"].as_str().cmp(&b["path"].as_str()));
     Ok(out)
 }
 

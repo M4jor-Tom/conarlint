@@ -8,9 +8,10 @@
     "scope": "All non-external rules returned for the sonarsource organization on SonarQube Cloud, across quality profiles. Includes templates and deprecated rules; not an IDE compatibility or project activation list."
   },
   "baselineRelease": "v0.1.0",
-  "ordering": "Phases follow the six feasibility groups as presented. The first phase starts with the release rules in presentation order, then the next pilot. Unscheduled entries retain catalog order; their position is not a delivery date.",
+  "ordering": "Phases follow the six feasibility groups as presented. The first phase starts with shipped rules, then implemented rules in recommended order. Unscheduled entries retain catalog order; their position is not a delivery date.",
   "statuses": {
     "completed": "Shipped in the named release and exercised against the reference analyzer.",
+    "implemented": "Implemented in the working version and checked against the reference analyzer; no tagged release claimed.",
     "next": "Selected for the next pilot, not implemented or promised.",
     "backlog": "File-local candidate; not scheduled or proven.",
     "conditional": "Do not schedule until the phase prerequisite is demonstrated for this rule.",
@@ -28,7 +29,7 @@
     {
       "id": "candidate_local",
       "name": "Single-file text or syntax",
-      "gate": "Start with the two remaining source-checked Python candidates: the same CLI, fixture harness and oracle already exist. Try the pinned engine before writing a detector. After these two, choose 2–5 rules sharing a parser per batch. Do not promise the whole bucket or add a language without a pinned reference runner.",
+      "gate": "Choose small batches based on observed repository findings and cost of verification. Try the pinned engines before writing detectors; require a pinned reference runner for each language.",
       "checks": [
         {
           "key": "python:S1131",
@@ -52,20 +53,22 @@
           "release": "v0.1.0"
         },
         {
-          "key": "python:S1066",
+          "key": "python:S1142",
           "lang": "py",
-          "name": "Mergeable \"if\" statements should be combined",
-          "status": "next",
-          "pilot": "Compare a sole nested if with a commented or else-bearing variant; verify which if receives the issue.",
-          "referenceFixture": "https://github.com/SonarSource/sonar-python/blob/9ae0129e3f7b41be37b3b128e4b6447b467c278a/python-checks/src/test/resources/checks/collapsibleIfStatements.py"
+          "name": "Functions should not contain too many return statements",
+          "status": "implemented"
         },
         {
-          "key": "python:S1110",
-          "lang": "py",
-          "name": "Redundant pairs of parentheses should be removed",
-          "status": "next",
-          "pilot": "Check a single tuple argument versus an extra grouping layer; fix the target Python version before testing exception handlers.",
-          "referenceFixture": "https://github.com/SonarSource/sonar-python/blob/9ae0129e3f7b41be37b3b128e4b6447b467c278a/python-checks/src/test/resources/checks/uselessParenthesis.py"
+          "key": "typescript:S121",
+          "lang": "ts",
+          "name": "Control structures should use curly braces",
+          "status": "implemented"
+        },
+        {
+          "key": "javascript:S121",
+          "lang": "js",
+          "name": "Control structures should use curly braces",
+          "status": "implemented"
         },
         {
           "key": "abap:S100",
@@ -6926,12 +6929,6 @@
           "status": "backlog"
         },
         {
-          "key": "javascript:S121",
-          "lang": "js",
-          "name": "Control structures should use curly braces",
-          "status": "backlog"
-        },
-        {
           "key": "javascript:S1219",
           "lang": "js",
           "name": "\"switch\" statements should not contain non-case labels",
@@ -9818,6 +9815,14 @@
           "status": "backlog"
         },
         {
+          "key": "python:S1066",
+          "lang": "py",
+          "name": "Mergeable \"if\" statements should be combined",
+          "status": "backlog",
+          "pilot": "Compare a sole nested if with a commented or else-bearing variant; verify which if receives the issue.",
+          "referenceFixture": "https://github.com/SonarSource/sonar-python/blob/9ae0129e3f7b41be37b3b128e4b6447b467c278a/python-checks/src/test/resources/checks/collapsibleIfStatements.py"
+        },
+        {
           "key": "python:S107",
           "lang": "py",
           "name": "Functions, methods and lambdas should not have too many parameters",
@@ -9828,6 +9833,14 @@
           "lang": "py",
           "name": "Nested blocks of code should not be left empty",
           "status": "backlog"
+        },
+        {
+          "key": "python:S1110",
+          "lang": "py",
+          "name": "Redundant pairs of parentheses should be removed",
+          "status": "backlog",
+          "pilot": "Check a single tuple argument versus an extra grouping layer; fix the target Python version before testing exception handlers.",
+          "referenceFixture": "https://github.com/SonarSource/sonar-python/blob/9ae0129e3f7b41be37b3b128e4b6447b467c278a/python-checks/src/test/resources/checks/uselessParenthesis.py"
         },
         {
           "key": "python:S113",
@@ -9845,12 +9858,6 @@
           "key": "python:S1135",
           "lang": "py",
           "name": "Track uses of \"TODO\" tags",
-          "status": "backlog"
-        },
-        {
-          "key": "python:S1142",
-          "lang": "py",
-          "name": "Functions should not contain too many return statements",
           "status": "backlog"
         },
         {
@@ -11753,12 +11760,6 @@
           "key": "typescript:S1199",
           "lang": "ts",
           "name": "Nested code blocks should not be used",
-          "status": "backlog"
-        },
-        {
-          "key": "typescript:S121",
-          "lang": "ts",
-          "name": "Control structures should use curly braces",
           "status": "backlog"
         },
         {

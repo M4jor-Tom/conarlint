@@ -1,5 +1,5 @@
 {
-  description = "Conarlint: three golden-tested Python checks";
+  description = "Conarlint: golden-tested Python, JavaScript and TypeScript checks";
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/d5cc6833999746cffdfe0598f7bc801a57b887a9";
 
   outputs = { nixpkgs, ... }:
@@ -23,13 +23,15 @@
       };
       conarlint = pkgs.rustPlatform.buildRustPackage {
         pname = "conarlint";
-        version = "0.1.0";
+        version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package.version;
         src = pkgs.lib.fileset.toSource {
           root = ./.;
           fileset = pkgs.lib.fileset.unions [ ./Cargo.toml ./Cargo.lock ./src ];
         };
         cargoLock.lockFile = ./Cargo.lock;
         HOONARQUBE_BIN = "${engine}/bin/hoonarqube";
+        OXLINT_BIN = "${pkgs.oxlint}/bin/oxlint";
+        OXLINT_CONFIG = "${./oxlint.json}";
         meta.mainProgram = "conarlint";
       };
       jar = group: name: version: sha256: pkgs.fetchurl {
@@ -41,22 +43,47 @@
         (jar "org/sonarsource/api/plugin" "sonar-plugin-api" "14.2.0.5584" "a4a54e1781759f647ffbfbbb0cebaa833243ff36e7da244c181825469cd5d645")
         (jar "org/slf4j" "slf4j-api" "2.0.18" "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55")
       ];
-      reference = pkgs.runCommand "sonar-python-golden-reference.json" {} ''
-        ln -s ${./goldens} goldens
-        ${pkgs.jdk21}/bin/javac -proc:none -cp '${classpath}' -d . ${./tests/oracle/Oracle.java}
-        ${pkgs.jdk21}/bin/java -cp '.:${classpath}' Oracle > $out
+      sonarJS = jar "org/sonarsource/javascript" "sonar-javascript-plugin" "14.6.0.46571" "sha256-h9HnT+yp7hP/2QkPj0Uk1I7A3nOen9hHsIBDCurhJow=";
+      fixtures = pkgs.lib.fileset.toSource {
+        root = ./goldens;
+        fileset = pkgs.lib.fileset.difference ./goldens ./goldens/expected.json;
+      };
+      reference = pkgs.runCommand "sonar-golden-reference.json" {
+        nativeBuildInputs = [ pkgs.jdk21 pkgs.unzip pkgs.nodejs_24 pkgs.grpcurl pkgs.python3 pkgs.jq ];
+      } ''
+        set -o pipefail
+        cp -r ${fixtures} goldens
+        javac -proc:none -cp '${classpath}' -d . ${./tests/oracle/Oracle.java}
+        java -cp '.:${classpath}' Oracle > python.json
+        unzip -p ${sonarJS} sonarjs-1.0.0.tgz | tar xz
+        unzip -p ${sonarJS} grpc/src/proto/analyze-project.proto > analyze-project.proto
+        node package/bin/server.cjs 0 127.0.0.1 false 0 >bridge.log 2>&1 &
+        pid=$!
+        trap 'kill "$pid" 2>/dev/null || true' EXIT
+        timeout 120 sh -c 'until grep -q "listening on 127.0.0.1:" bridge.log; do kill -0 "$1" || exit 1; sleep 0.1; done' sh "$pid" || { cat bridge.log >&2; exit 1; }
+        address=$(sed -n 's/^gRPC analyze-project server listening on //p' bridge.log)
+        python -I ${./tests/oracle/sonarjs.py} "$address" > js.json || { cat bridge.log >&2; exit 1; }
+        jq -s 'add' python.json js.json > $out
       '';
     in {
-      packages.${system} = { default = conarlint; inherit reference; };
+      packages.${system} = {
+        default = conarlint;
+        inherit reference;
+        check-roadmap = pkgs.writeShellApplication {
+          name = "check-roadmap";
+          runtimeInputs = [ pkgs.gitMinimal pkgs.nix pkgs.jq pkgs.python3 ];
+          text = builtins.readFile ./tests/check-roadmap.sh;
+        };
+      };
       checks.${system} = {
         roadmap = pkgs.runCommand "conarlint-roadmap-check" {} ''
-          ${pkgs.jq}/bin/jq -se -f ${./tests/roadmap.jq} ${./community-rules.json} ${./goldens/expected.json} ${./docs/roadmap.json} > $out
+          ${pkgs.jq}/bin/jq -se -f ${./tests/roadmap.jq} ${./community-rules.json} ${./goldens/expected.json} ${./docs/roadmap.json} ${./docs/research/rule-feasibility.json} > $out
         '';
         release = pkgs.runCommand "conarlint-release-tests" {} ''
           ${pkgs.python3}/bin/python -I ${./tests/release.py} ${conarlint}/bin/conarlint ${./goldens}
           touch $out
         '';
-        oracle = pkgs.runCommand "sonar-python-golden-oracle" {} ''
+        oracle = pkgs.runCommand "sonar-golden-oracle" {} ''
           diff -u ${./goldens/expected.json} ${reference}
           touch $out
         '';
