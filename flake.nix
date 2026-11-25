@@ -79,8 +79,12 @@
         roadmap = pkgs.runCommand "conarlint-registry-check" {
           nativeBuildInputs = [ pkgs.jq (pkgs.python3.withPackages (ps: [ ps.jsonschema ])) ];
         } ''
-          python ${./tests/registry.py} ${./docs/detections.json} ${./docs/detections.schema.json} ${./goldens/expected.json}
-          python ${./tests/next-task.py} ${./docs/next-task.jq}
+          set -o pipefail
+          cd ${./.}
+          python -B -m tests.registry
+          python tests/next-task.py docs/next-task.jq
+          python tools/registry.py | jq -ef docs/next-task.jq >/dev/null
+          python tests/formats.py .
           touch $out
         '';
         release = pkgs.runCommand "conarlint-release-tests" {} ''

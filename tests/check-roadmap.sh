@@ -4,7 +4,15 @@ export LC_ALL=C
 cd "$(git rev-parse --show-toplevel)"
 nix flake check --no-update-lock-file .
 root_uri=$(python3 -c 'from pathlib import Path; print("git+" + Path.cwd().as_uri())')
-claims=$(jq -er '[.detections | to_entries[] | select(.value.work.status == "completed")] | group_by(.value.work.release) | map({tag: .[0].value.work.release, keys: map(.key)})' docs/detections.json)
+view=$(mktemp)
+trap 'rm -f "$view"' EXIT
+python3 tools/registry.py > "$view"
+blob=$(jq -er '.catalog.gitBlob' "$view")
+git cat-file blob "$blob" | jq -e --slurpfile view "$view" '
+  (del(.rules) == ($view[0].catalog | del(.gitBlob, .keysSha256))) and
+  ((.rules | INDEX(.key) | map_values(del(.key))) == ($view[0].detections | map_values(.sonar)))
+  or error("registry differs from upstream catalog blob")' >/dev/null
+claims=$(jq -er '[.detections | to_entries[] | select(.value.work.status == "completed")] | group_by(.value.work.release) | map({tag: .[0].value.work.release, keys: map(.key)})' "$view")
 while IFS= read -r claim; do
   tag=$(jq -r .tag <<< "$claim")
   ref="refs/tags/$tag"

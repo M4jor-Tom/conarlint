@@ -1,34 +1,27 @@
-"""Validate the canonical inventory and cross-file claims before replaying tagged goldens."""
-from hashlib import sha256
-import json
+"""Run from the checkout with python -m tests.registry (jsonschema required)."""
 from pathlib import Path
-import sys
 
 from jsonschema import Draft202012Validator
 
+from tools.registry import expand, read_json, sources
 
-def distinct(pairs):
-    obj = {}
-    for key, value in pairs:
-        if key in obj:
-            raise ValueError(f'duplicate JSON property: {key}')
-        obj[key] = value
-    return obj
-
-
-registry, schema, goldens = [json.loads(Path(path).read_bytes(), object_pairs_hook=distinct) for path in sys.argv[1:]]
+rows, schema, research, annex = sources()
 Draft202012Validator.check_schema(schema)
-Draft202012Validator(schema).validate(registry)
-rules = registry['detections']
-catalog = registry['catalog']
-assert len(rules) == catalog['total'], 'catalog count differs'
-assert sha256(''.join(k + '\n' for k in sorted(rules)).encode()).hexdigest() == catalog['keysSha256'], 'snapshot key set differs'
-phases = [p['id'] for p in registry['phases']]
-assert phases == ['candidate_local', 'needs_semantics', 'needs_specialist', 'not_standalone', 'defer_status', 'needs_spec'], 'phase order differs'
+Draft202012Validator(schema).validate(rows)
+for name, data in [('research', research), ('annex', annex)]:
+    Draft202012Validator({'$defs': schema['$defs'], '$ref': f'#/$defs/{name}'}).validate(data)
+
+phases = [p['const'] for p in schema['$defs']['phase']['oneOf']]
+assert len(phases) == len(set(phases))
+assert set(phases) == annex['phaseGates'].keys() == annex['initialStatus'].keys(), 'phase metadata differs'
+assert research['fixtures'].keys() <= rows.keys(), 'unknown fixture rule'
+assert {r['research'] for r in rows.values()} == research['conclusions'].keys(), 'unknown or unused research ID'
+rules = expand(rows, schema, research, annex)['detections']
 for key, row in rules.items():
     phase = row['feasibility']['phase']
-    assert phase in phases, key
     assert (phase == 'defer_status') == (row['sonar']['status'] == 'DEPRECATED'), key
+    assert rows[key].get('work', {}).get('status') != annex['initialStatus'][phase], f'redundant work status: {key}'
 implemented = {k for k, v in rules.items() if v['work']['status'] in ('completed', 'implemented')}
+goldens = read_json(Path('goldens/expected.json'))
 assert implemented == {g['rule'] for g in goldens}, 'registry/golden rule sets differ'
 print(f'Validated {len(rules)} unique IDs and {len(implemented)} implemented or released rules')

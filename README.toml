@@ -1,0 +1,63 @@
+name = "Conarlint"
+description = "Local repository scanner with JSON findings for Python, JavaScript and TypeScript. No Sonar account, server or project build is required."
+platform = "x86_64-linux with Nix flakes enabled"
+pythonEngine = "https://github.com/openhoo/hoonarqube/releases/tag/v0.11.1"
+jsEngine = "Oxlint (JavaScript and TypeScript brace rule)"
+
+[scan]
+commands = ["nix run . -- /path/to/repo", "nix run . -- --rule python:S3358 /path/to/repo", "nix flake check"]
+fromAnotherRepo = "nix run ~/repos/conarlint -- ."
+defaultRoot = "Current directory; the scanned repository does not need a flake."
+extensions = [".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"]
+respect = [".gitignore", ".ignore"]
+skip = [".git", ".venv", "__pycache__", "node_modules", "file symlinks"]
+output = "Paths are relative to the scanned root. Lines start at 1. Columns, when present, are zero-based UTF-16 offsets with an exclusive end. An empty array means no findings."
+exitCodes = { successIncludingFindings = 0, usageOrScanError = 2 }
+ciGateBash = "set -o pipefail; nix run . -- . | jq -e 'length == 0'"
+
+[fixtureBoundaries]
+"python:S1131" = "A clean CRLF file passes; trailing spaces on the last line without a newline produce a line issue."
+"python:OneStatementPerLine" = "An inline ellipsis function passes; three calls on one line produce one issue, not three."
+"python:S3358" = "A conditional inside a comprehension is exempt; a nested conditional in an arithmetic operand reports an exact range, even after an emoji."
+"python:S1142" = "A function with three returns passes even when it contains a nested function with its own return. Four returns or yields in one function exceed the default limit."
+"javascript:S121" = "Control bodies require braces, including a dangling else and an empty while body. A braced else if chain passes."
+"typescript:S121" = "A typed for...of and a single-line if report on their unbraced bodies, with UTF-16 columns."
+
+[registry]
+rows = "docs/detections.json"
+schema = "docs/detections.schema.json"
+research = "docs/research.toml"
+annex = "docs/annex.toml"
+readRow = '''jq '.["python:S1142"]' docs/detections.json'''
+expandedView = "python3 tools/registry.py"
+requirements = "Python 3.11+ for the expanded view; jq for selection. No network or Git history required for either."
+layout = "Rows are keyed by the full detection ID. A row's research ID selects its conclusion (phase, confidence and rationale); {name} expands to the rule title. Fixture evidence is keyed by full ID. Edit a shared conclusion only to change all assigned rules; otherwise assign a new conclusion ID."
+defaults = "Use the repository prefix as the language code unless repoAliases maps it otherwise. The annex supplies language display names and initial work status by phase. Store explicit work status only when it differs, positive Hoonarqube membership only, and nonempty optional lists only. Snapshot rules are nonexternal. Release tags are explicit evidence, never inferred."
+statusVocabulary = '''jq '."$defs" | {sonar: .sonarStatus.oneOf, work: .workStatus.oneOf}' docs/detections.schema.json'''
+formats = "Keep types in JSON Schema, detection rows in JSON, and research, annexes and plans in TOML. The flake checks source file formats; Markdown and plain-text files are not accepted."
+
+[selector]
+prefer = "python3 tools/registry.py | jq -c --arg preferLang rust -f docs/next-task.jq"
+strict = "python3 tools/registry.py | jq -c --arg onlyLang py --arg state backlog -f docs/next-task.jq"
+behavior = "Read-only. Defaults to ready implementation tasks. preferLang allows fallback; onlyLang restricts refinement or implementation to the named sonar.lang code (py, js, ts, rust, etc.). Upstream READY is not Conarlint ready. The selector never recommends a release."
+refinement = "needs_spec, backlog and conditional return refine. Mark a detection ready only after reviewing its behavior, reference analyzer and fixture boundaries."
+order = ["Filter by state and strict language", "Prefer requested language", "Explicit positive integer work.priority (smaller wins)", "Phase order in schema", "Full ID"]
+outcomes = "no_match includes counts of unfinished work across all languages; exhausted means none remains in scope. Neither is an error. Implemented, released, deferred and not-planned checks are excluded."
+
+[audit]
+current = "nix flake check"
+history = "nix run .#check-roadmap"
+registry = "The flake checks row and metadata schemas, duplicate properties, research assignments, phase gates and implemented rules against goldens. Counts and the SHA-256 of sorted IDs (one UTF-8 ID per line, final LF) are calculated on demand, not independent evidence."
+upstream = "The history audit compares every upstream rule and the catalog provenance to the pinned Git blob in the annex. Refresh that pin only when deliberately updating the catalog."
+goldens = "The CLI's supported rules must match completed (tagged) and implemented (untagged) rows and goldens/expected.json. Each needs distinct valid and invalid source files. Valid must produce no findings and invalid at least one expected finding. Planned rules need no goldens."
+release = "Run from this checkout. CI must fetch release tags and history. Each refs/tags/<release> must resolve to an ancestor of HEAD, with matching binary version. Run that commit's locked Nix checks and replay its own goldens with its binary; later code cannot prove an earlier release. Missing tags fail, never fall back to a branch or fetch silently. The audit prints verified commit IDs and exits nonzero on failure. Only the history command checks Git evidence."
+
+[reference]
+fixtures = "goldens/"
+expected = "goldens/expected.json"
+python = "Sonar Python 5.33.0.48743 released check classes"
+javascript = "SonarJS 14.6.0.46571 on sandbox loopback with only S121 (ESLint curly) enabled"
+ruleSource = "https://github.com/SonarSource/SonarJS/blob/b5adf957c1f021ed3ceb78f04be9c7b701a86945/packages/analysis/src/jsts/rules/S121/index.ts"
+inspect = '''jq . "$(nix build --no-link --print-out-paths .#reference)"'''
+comparison = "The flake compares expected findings to the released analyzers. It also runs the packaged CLI on individual rules and the combined fixture repository, rejecting extra or missing findings and mismatched paths, primary locations or messages. Inspecting a fresh reference does not update goldens."
+limits = "Fixed reporting profile, not SonarQube Server parity. --rule filters reports; the engine may evaluate other rules. Only primary locations are reported, not secondary locations or fixes. Notebooks, project quality profiles and other languages are outside this release. Matching fixtures do not guarantee identical behavior everywhere. Official analyzers are for tests only; ordinary local scans need neither a Sonar server nor Java."

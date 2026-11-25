@@ -1,4 +1,4 @@
-# jq -c [--arg preferLang rust | --arg onlyLang rust] [--arg state ready] -f docs/next-task.jq docs/detections.json
+# python3 tools/registry.py | jq -c [--arg preferLang rust | --arg onlyLang rust] [--arg state ready] -f docs/next-task.jq
 def actionable: IN("ready", "needs_spec", "backlog", "conditional");
 $ARGS.named as $args | ($args.state // "ready") as $state |
 if ($state | actionable | not) then error("state must be ready, needs_spec, backlog or conditional")

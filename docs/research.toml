@@ -1,0 +1,2314 @@
+[method]
+"method" = "Preliminary triage by language and rule family from catalog metadata. Each row has one estimated primary requirement; confidence concerns classification, not feasibility of exact parity. Only rows with fixture URLs were checked against pinned upstream rule fixtures. No analyzer was run."
+"hoonarqubeCatalogSource" = "https://github.com/openhoo/hoonarqube/tree/7c35f614b1227fabad0de02090d5fe8090e1d588/catalog/rules"
+"hoonarqubeCatalogMeaning" = "Exact key match in the eight catalog/rules/*.json files, not proof of implementation, profile activation or parity."
+
+[fixtures]
+"csharpsquid:S108" = "https://github.com/SonarSource/sonar-dotnet/blob/3b4dc384afab696075df3436e6d616fe088f40ee/analyzers/tests/SonarAnalyzer.Test/TestCases/EmptyNestedBlock.cs"
+"csharpsquid:S1116" = "https://github.com/SonarSource/sonar-dotnet/blob/3b4dc384afab696075df3436e6d616fe088f40ee/analyzers/tests/SonarAnalyzer.Test/TestCases/EmptyStatement.cs"
+"csharpsquid:S1659" = "https://github.com/SonarSource/sonar-dotnet/blob/3b4dc384afab696075df3436e6d616fe088f40ee/analyzers/tests/SonarAnalyzer.Test/TestCases/MultipleVariableDeclaration.cs"
+"csharpsquid:S3532" = "https://github.com/SonarSource/sonar-dotnet/blob/3b4dc384afab696075df3436e6d616fe088f40ee/analyzers/tests/SonarAnalyzer.Test/TestCases/SwitchDefaultClauseEmpty.cs"
+"python:OneStatementPerLine" = "https://github.com/SonarSource/sonar-python/blob/9ae0129e3f7b41be37b3b128e4b6447b467c278a/python-checks/src/test/resources/checks/oneStatementPerLine.py"
+"python:S1066" = "https://github.com/SonarSource/sonar-python/blob/9ae0129e3f7b41be37b3b128e4b6447b467c278a/python-checks/src/test/resources/checks/collapsibleIfStatements.py"
+"python:S1110" = "https://github.com/SonarSource/sonar-python/blob/9ae0129e3f7b41be37b3b128e4b6447b467c278a/python-checks/src/test/resources/checks/uselessParenthesis.py"
+"python:S1131" = "https://github.com/SonarSource/sonar-python/blob/9ae0129e3f7b41be37b3b128e4b6447b467c278a/python-checks/src/test/resources/checks/trailingWhitespace.py"
+"python:S3358" = "https://github.com/SonarSource/sonar-python/blob/9ae0129e3f7b41be37b3b128e4b6447b467c278a/python-checks/src/test/resources/checks/nestedConditionalExpression.py"
+"typescript:S1066" = "https://github.com/SonarSource/SonarJS/blob/6f33b74e71b7e6d6c377a48160c51c59ee95ce8b/packages/analysis/src/jsts/rules/S1066/unit.test.ts"
+"typescript:S134" = "https://github.com/SonarSource/SonarJS/blob/6f33b74e71b7e6d6c377a48160c51c59ee95ce8b/packages/analysis/src/jsts/rules/S134/unit.test.ts"
+"typescript:S1479" = "https://github.com/SonarSource/SonarJS/blob/6f33b74e71b7e6d6c377a48160c51c59ee95ce8b/packages/analysis/src/jsts/rules/S1479/unit.test.ts"
+"typescript:S3358" = "https://github.com/SonarSource/SonarJS/blob/6f33b74e71b7e6d6c377a48160c51c59ee95ce8b/packages/analysis/src/jsts/rules/S3358/unit.test.ts"
+
+[conclusions.r001]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Requires a language-aware commented-code recognizer to distinguish fragments from prose, not just comment delimiters."
+
+[conclusions.r002]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Look in the file's comment tokens or header, not string contents; match the configured marker or header text."
+
+[conclusions.r003]
+"phase" = "defer_status"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Catalogue status DEPRECATED; defer rather than infer current detector behavior."
+
+[conclusions.r004]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Inspect element, attribute or parent/child relationships in a parsed document; account for HTML parsing rather than raw tag strings."
+
+[conclusions.r005]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Token positions, line boundaries and whitespace in this source file provide the formatting signal."
+
+[conclusions.r006]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Needs the named language/framework's interpretation of these constructs and its version-specific conventions."
+
+[conclusions.r007]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Count the indicated declarations, clauses or source lines within the enclosing syntax node; calibrate threshold and exclusions."
+
+[conclusions.r008]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — The disallowed or deprecated vocabulary is a policy/versioned catalogue rather than a property of identifier spelling alone."
+
+[conclusions.r009]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Requires HTML/ARIA accessibility semantics (element roles, accessible names or interaction rules), not generic attribute spelling."
+
+[conclusions.r010]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Inspect surrounding modules, configuration or related declarations beyond the immediate syntax to establish the relationship."
+
+[conclusions.r011]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Apply a domain-specific policy for allowed settings, defaults and exceptions; the title does not specify that policy completely."
+
+[conclusions.r012]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Match the named marker in comment tokens rather than arbitrary strings or identifiers."
+
+[conclusions.r013]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: The declared identifier and its spelling can be checked in its declaration context against a configured convention; definition and use sites must be distinguished."
+
+[conclusions.r014]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Compare the relevant text/token positions within a file. Need fixtures for physical lines, trivia and literal or embedded-language boundaries."
+
+[conclusions.r015]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Needs a scoped LOC counting convention and cutoff; physical span alone may count blanks, comments or nested constructs differently."
+
+[conclusions.r016]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect nested conditionals: a sole inner if in the outer body differs from sibling statements or an intervening else."
+
+[conclusions.r017]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Requires the analyzer's expression/complexity scoring unit, exclusions and threshold; source length is not the score."
+
+[conclusions.r018]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the parsed body/statement list in the specified enclosing construct; decide comment-only bodies and deliberate no-ops from fixtures."
+
+[conclusions.r019]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the literal token, its base/escape or suffix and surrounding syntax; do not coerce to a number before checking the source spelling."
+
+[conclusions.r020]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Operator precedence is local but removing parentheses may change parse, conversion or inferred type. Confirm language-specific exclusions rather than erasing token pairs."
+
+[conclusions.r021]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Parse the statement and its clause structure at the correct query depth; words inside strings or nested queries are not outer clauses."
+
+[conclusions.r022]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the clause list of the relevant query level; a clause belonging to an inner SELECT must not satisfy the outer statement."
+
+[conclusions.r023]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Group comparable string literal values within a source file, with explicit minimum length, frequency and exclusions."
+
+[conclusions.r024]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Compare source spans of statement nodes, not semicolons inside a loop header or literal."
+
+[conclusions.r025]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: The named construct and its enclosing or child nodes are visible in a single syntax tree; exemptions require a language-specific oracle."
+
+[conclusions.r026]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Distinguishing code fragments from prose/examples in comments needs a language-specific recognition heuristic and labeled examples."
+
+[conclusions.r027]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the terminal branch/label within one parsed conditional; a fallback inside a nested construct is not its fallback."
+
+[conclusions.r028]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Count the specified direct children of the declaration or statement against the rule limit, excluding nested declarations/statements."
+
+[conclusions.r029]
+"phase" = "defer_status"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Snapshot marks this rule DEPRECATED; defer assessment of its predicate unless legacy coverage is requested."
+
+[conclusions.r030]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect literal/token spelling in the relevant lexical context; escaped text, comments and raw spellings need separate test cases."
+
+[conclusions.r031]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Nesting is visible on the construct's ancestor path; distinguish siblings, nested functions and else-if chains when defining depth."
+
+[conclusions.r032]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Count exits belonging to this loop rather than exits belonging to its nested loops."
+
+[conclusions.r033]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Link declarations to references, respecting shadowing and non-textual/indirect uses. Counting equal spellings cannot establish non-use."
+
+[conclusions.r034]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Requires the applicable platform or API policy and its accepted settings/exceptions; a literal spelling alone does not establish compliance."
+
+[conclusions.r035]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Identify the forbidden grammar production or modifier in its statement/declaration context; the same words in comments, strings or names do not count."
+
+[conclusions.r036]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Distinguish clauses supplied by a runtime expression from static query syntax; follow the value where necessary."
+
+[conclusions.r037]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: The title says to use LIKE carefully without identifying which pattern, column, or context is reportable."
+
+[conclusions.r038]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: Does 'clearly defined' mean a ban on SELECT *, a target-column mapping check, or both? The title doesn't say."
+
+[conclusions.r039]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve the relevant declarations, member contracts and references in scope; the same spelling may bind to a different symbol."
+
+[conclusions.r040]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Track which table/result was checked or transformed before use; an unrelated guard or operation on another object is insufficient."
+
+[conclusions.r041]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Identify the target declaration and applicable signature/metadata; an alias or same-named user member changes what the call/declaration denotes."
+
+[conclusions.r042]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Bind to the named library/builtin facility; a user declaration, alias, macro or overload with similar spelling can change the result."
+
+[conclusions.r043]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: The catalog does not enumerate the statements that count as internal source processing."
+
+[conclusions.r044]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Pair each producing operation with a subsequent status check before another operation overwrites the status, on the applicable paths."
+
+[conclusions.r045]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Construct the language-specific decision count per named unit, including branching constructs and operator conventions; compare to configured threshold."
+
+[conclusions.r046]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Associate the documentation trivia with its declaration, rather than treating any earlier comment as documentation."
+
+[conclusions.r047]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the identifier token in a variable declaration against the ABAP keyword set, not keyword uses in statements."
+
+[conclusions.r048]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Determine the effective type and conversions at the operation, including aliases and inferred types where applicable; syntax alone may not expose them."
+
+[conclusions.r049]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: The table-target and key/selection behavior matter to whether this alternative is applicable; resolve the table declaration or correlated access."
+
+[conclusions.r050]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Identify the declared/inherited type rather than treating an identifier spelling as the type's identity."
+
+[conclusions.r051]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: The LIKE pattern may be bound or computed; establish its effective wildcard characters, including escapes, before making a general finding."
+
+[conclusions.r052]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Control-flow edges and feasible exits/iterations determine the result; statement order alone omits branches, loops and calls."
+
+[conclusions.r053]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Equal-looking expressions can invoke calls, overloaded operators or mutable getters; need evaluation/side-effect exclusions before counting them as redundant."
+
+[conclusions.r054]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Compare corresponding parsed subtrees within the relevant chain/body, ignoring trivia; this tests structural repetition, not general semantic equivalence."
+
+[conclusions.r055]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Needs a secret/credential identification policy with exclusions for examples, references and non-secret literals, not merely a nonempty string."
+
+[conclusions.r056]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: The operation at the use site depends on the value or execution state reaching it; follow definitions and branches rather than matching an isolated statement."
+
+[conclusions.r057]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Apply the cognitive-complexity model, including nesting increments and flow breaks, per named unit; compare to configured limit."
+
+[conclusions.r058]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Requires the relevant protocol/algorithm or trust policy and its API configuration; token spelling alone doesn't identify the effective choice."
+
+[conclusions.r059]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Look within comment trivia for the named marker, not in quoted strings; tag boundaries and optional qualifiers need fixtures."
+
+[conclusions.r060]
+"phase" = "not_standalone"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Reports a diagnostic from the language frontend, not a separately specified source-pattern check."
+
+[conclusions.r061]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Interpret the resource/service settings and provider defaults against the named access or deployment policy; raw YAML/JSON/key presence is not effective configuration."
+
+[conclusions.r062]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: A literal operand is visible but removing it can depend on the other operand's type, overloads, and nullable/short-circuit semantics."
+
+[conclusions.r063]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: The literal and its conditional/operator context are local; check boolean typing and language-specific exceptions before promoting."
+
+[conclusions.r064]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: Emptiness is visible, but inherited/partial/marker/intentional-empty exemptions are unspecified; verify the applicable language contract first."
+
+[conclusions.r065]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the named declaration/statement node and its own modifiers, argument list or clause, ignoring tokens from nested declarations."
+
+[conclusions.r066]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Compare leading file trivia against the configured header text/pattern; comments later in the file are not a header."
+
+[conclusions.r067]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Count declarators in a parsed declaration, not comma tokens inside initializers or calls. Verify line and declaration-context exclusions."
+
+[conclusions.r068]
+"phase" = "not_standalone"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Surfaces frontend/build diagnostics rather than defining an independent source-pattern predicate."
+
+[conclusions.r069]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the parsed operator and operand shapes, distinguishing tokens in unary, binary and literal contexts."
+
+[conclusions.r070]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Identical tokens in separate scopes can bind differently (parameters, caught variables or captures); verify the identity/exemption contract before counting a duplicate."
+
+[conclusions.r071]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the comment body after removing delimiters; whitespace-only and documentation trivia need separate cases."
+
+[conclusions.r072]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Needs Salesforce-specific platform constraints or accepted operational policy (governor limits, error handling or trigger conventions); validate the platform contract first."
+
+[conclusions.r073]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve effective Salesforce sharing or field access, including surrounding class/query context and inherited configuration."
+
+[conclusions.r074]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Recognize the named statement/expression under a loop ancestor, stopping at scope boundaries; not a search for two words in the file."
+
+[conclusions.r075]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Track inferred value ranges, lifetime or alias state at the use site; delimiters and literal bounds do not establish runtime safety."
+
+[conclusions.r076]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Interpret resource configuration in its platform model, including defaults, indirection and the applicable permission/deployment policy."
+
+[conclusions.r077]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect test annotation arguments, including named boolean values; do not mistake a comment containing the annotation for actual configuration."
+
+[conclusions.r078]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Track the Salesforce API operation and its execution context, including helper calls; a call name alone does not establish the required behavior."
+
+[conclusions.r079]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Identify actual test/assertion APIs and follow helpers/execution paths; a method named Assert need not test anything."
+
+[conclusions.r080]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Trace normal and exceptional exits, including calls made on the relevant paths; a nearby return, catch or test may not cover the operation."
+
+[conclusions.r081]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Determine reaching assignments and mutations on all relevant paths; a literal or modifier at one site is insufficient."
+
+[conclusions.r082]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Track initialization/configuration of the same receiver across calls; inspect paths that bypass or replace the relevant setting."
+
+[conclusions.r083]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Count the relevant children within their syntactic owner, excluding nested scopes; confirm the configured threshold."
+
+[conclusions.r084]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: The body child is a block or a single embedded statement; indentation or braces in comments are not that relationship."
+
+[conclusions.r085]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve the selected Salesforce API version against its retirement schedule; a version number alone does not encode its support status."
+
+[conclusions.r086]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve the base/overload set and compare the matching member contracts; locally similar method signatures can be unrelated."
+
+[conclusions.r087]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve the assertion overload to identify which argument is the optional message; argument count alone can confuse expected/actual values with a message."
+
+[conclusions.r088]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Identify the executable shell region and dialect first, then analyze its command/expansion or control syntax. YAML scalars and Dockerfile text are not shell syntax trees."
+
+[conclusions.r089]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve the ecosystem's dependency lock/version-verification conventions, including manifest/lockfile inputs not visible in a pipeline step."
+
+[conclusions.r090]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Production versus test/development scope and the platform-specific facility must be identified before flagging the construct."
+
+[conclusions.r091]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: The relevant declaration/schema or dependency may be elsewhere; resolve the reference against the surrounding model before judging this operation."
+
+[conclusions.r092]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: Need to know which ARM elements admit meaningful empty or inherited defaults before treating all nulls as findings."
+
+[conclusions.r093]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Control-flow edges and feasible exits/iterations determine the result; statement order alone omits branches, loops and calls. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r094]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Control-flow edges and feasible exits/iterations determine the result; statement order alone omits branches, loops and calls. Catalog signal: symbolic-execution. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r095]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Link declarations to references, respecting shadowing and non-textual/indirect uses. Counting equal spellings cannot establish non-use. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r096]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Requires def-use/order analysis: determine which write reaches the read/overwrite and what other paths can observe or change it. Catalog signal: symbolic-execution. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r097]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: The operation at the use site depends on the value or execution state reaching it; follow definitions and branches rather than matching an isolated statement. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r098]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Track the same storage/resource across operations and branches, including aliasing; validity at the use site depends on prior state, not a token. Catalog signal: symbolic-execution. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r099]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect literal/token spelling in the relevant lexical context; escaped text, comments and raw spellings need separate test cases. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r100]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Distinguishing code fragments from prose/examples in comments needs a language-specific recognition heuristic and labeled examples. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r101]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve which declaration the name denotes in each enclosing/inherited scope; same text in unrelated scopes is not a conflict. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r102]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the literal token, its base/escape or suffix and surrounding syntax; do not coerce to a number before checking the source spelling. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r103]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Determine the effective type and conversions at the operation, including aliases and inferred types where applicable; syntax alone may not expose them. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r104]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect adjacent literal tokens and their prefixes rather than concatenated runtime string values. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r105]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the directive tokens and their positions within the directive line or macro definition; not ordinary statement text. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r106]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Needs active preprocessor state, directive grammar or include search context; raw source lines do not describe the translated unit. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r107]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Compare linked declarations/definitions or overrides, including those from headers, partial types or base declarations outside the file. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r108]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: The standard's permitted forms and exceptions are not enumerated; need the normative definition before using a spelling test. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r109]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Compare linked declarations/definitions or overrides, including those from headers, partial types or base declarations outside the file. Catalog signal: full-project. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r110]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Track the same storage/resource across operations and branches, including aliasing; validity at the use site depends on prior state, not a token. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r111]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: The title does not specify which precedence boundaries need explicit parentheses. Need the operator/exception table before treating all mixed operators alike. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r112]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect resolved operand/declarator types, including aliases, conversions and target widths or hierarchy where relevant; spelling is not the effective type. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r113]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Resolve calls and mutations inside the expression before deciding whether evaluation has observable effects. Catalog signal: symbolic-execution. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r114]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve operand types/qualifiers and operator context before judging equivalence or a change to evaluation. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r115]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Determine reaching assignments and mutations on all relevant paths; a literal or modifier at one site is insufficient. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r116]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve the called function/result contract and inspect the consuming expression; an ignored value is not simply a call followed by a semicolon. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r117]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: The body child is a block or a single embedded statement; indentation or braces in comments are not that relationship. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r118]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the terminal branch/label within one parsed conditional; a fallback inside a nested construct is not its fallback. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r119]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: A well-formed/appropriate switch may involve several separate constraints. No list of the required shapes is in the metadata. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r120]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve the relevant declarations, member contracts and references in scope; the same spelling may bind to a different symbol. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r121]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Identify the target declaration and applicable signature/metadata; an alias or same-named user member changes what the call/declaration denotes. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r122]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Identify the forbidden grammar production or modifier in its statement/declaration context; the same words in comments, strings or names do not count. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r123]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Establish the call target and follow calls (including indirect recursion or enclosing execution context); a repeated identifier is insufficient. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r124]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Count declarators in a parsed declaration, not comma tokens inside initializers or calls. Verify line and declaration-context exclusions. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r125]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Bind to the named library/builtin facility; a user declaration, alias, macro or overload with similar spelling can change the result. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r126]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: The qualifier on allowed uses is the predicate, but the allowed contexts and exceptions are not listed. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r127]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Track inferred value ranges, lifetime or alias state at the use site; delimiters and literal bounds do not establish runtime safety. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r128]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Determine the owning type, effective accessibility/member qualifications and relevant uses; isolated modifier tokens are insufficient. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r129]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: The operation at the use site depends on the value or execution state reaching it; follow definitions and branches rather than matching an isolated statement. Catalog signal: symbolic-execution. C catalog entry tagged MISRA C++2023: confirm C-mode applicability separately."
+
+[conclusions.r130]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect resolved operand/declarator types, including aliases, conversions and target widths or hierarchy where relevant; spelling is not the effective type."
+
+[conclusions.r131]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve operand types/qualifiers and operator context before judging equivalence or a change to evaluation."
+
+[conclusions.r132]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve calls and mutations inside the expression before deciding whether evaluation has observable effects."
+
+[conclusions.r133]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve the called function/result contract and inspect the consuming expression; an ignored value is not simply a call followed by a semicolon."
+
+[conclusions.r134]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: A well-formed/appropriate switch may involve several separate constraints. No list of the required shapes is in the metadata."
+
+[conclusions.r135]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Establish the call target and follow calls (including indirect recursion or enclosing execution context); a repeated identifier is insufficient."
+
+[conclusions.r136]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Track the same storage/resource across operations and branches, including aliasing; validity at the use site depends on prior state, not a token. Catalog signal: symbolic-execution."
+
+[conclusions.r137]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Control-flow edges and feasible exits/iterations determine the result; statement order alone omits branches, loops and calls. Catalog signal: symbolic-execution."
+
+[conclusions.r138]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the directive tokens and their positions within the directive line or macro definition; not ordinary statement text."
+
+[conclusions.r139]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Needs active preprocessor state, directive grammar or include search context; raw source lines do not describe the translated unit."
+
+[conclusions.r140]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Track the same storage/resource across operations and branches, including aliasing; validity at the use site depends on prior state, not a token."
+
+[conclusions.r141]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve which declaration the name denotes in each enclosing/inherited scope; same text in unrelated scopes is not a conflict."
+
+[conclusions.r142]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Compare linked declarations/definitions or overrides, including those from headers, partial types or base declarations outside the file."
+
+[conclusions.r143]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Requires def-use/order analysis: determine which write reaches the read/overwrite and what other paths can observe or change it. Catalog signal: symbolic-execution."
+
+[conclusions.r144]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Track the synchronization object and execution/lock state across calls, including paths leaving the critical section."
+
+[conclusions.r145]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Identify the formatting/logging API and interpret its embedded placeholder grammar, escaping, positions and argument roles; not a host-language token match."
+
+[conclusions.r146]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Check the named node against its nearest enclosing control construct, not against unrelated siblings."
+
+[conclusions.r147]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Requires def-use/order analysis: determine which write reaches the read/overwrite and what other paths can observe or change it."
+
+[conclusions.r148]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Need the loop/call edges and how the controlling values change across iterations or calls."
+
+[conclusions.r149]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: No criterion for simplicity or required simplification is specified; shape or size alone would be a guess."
+
+[conclusions.r150]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: A default label is visible, but an exhaustive enum switch may be exempt; resolve the selector type and covered enum members."
+
+[conclusions.r151]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Compare token spans and physical line positions in the relevant construct; whitespace inside strings/comments needs separate handling."
+
+[conclusions.r152]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Compare the current file's basename to the naming pattern or in-file program identifier; no project-wide filename search is implied."
+
+[conclusions.r153]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect comment trivia and its attachment or position; string contents containing a comment marker are not comments."
+
+[conclusions.r154]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: The operation at the use site depends on the value or execution state reaching it; follow definitions and branches rather than matching an isolated statement. Catalog signal: symbolic-execution."
+
+[conclusions.r155]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Requires the configured language edition/implementation and its accepted feature set."
+
+[conclusions.r156]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect adjacent literal tokens and their prefixes rather than concatenated runtime string values."
+
+[conclusions.r157]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: The catalog does not define the applicable cases or exceptions for this recommendation; need a contract or annotated examples."
+
+[conclusions.r158]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Constant-evaluate the two case range endpoints; empty, singleton and nontrivial ranges differ even when endpoints are named constants."
+
+[conclusions.r159]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Track inferred value ranges, lifetime or alias state at the use site; delimiters and literal bounds do not establish runtime safety. Catalog signal: symbolic-execution."
+
+[conclusions.r160]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Requires the corresponding language/toolchain contract and dialect rules; one portable token pattern would not identify the relevant cases."
+
+[conclusions.r161]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Identify the target declaration and applicable signature/metadata; an alias or same-named user member changes what the call/declaration denotes. Catalog signal: symbolic-execution."
+
+[conclusions.r162]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Determine reaching assignments and mutations on all relevant paths; a literal or modifier at one site is insufficient. Catalog signal: symbolic-execution."
+
+[conclusions.r163]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Track the synchronization object and execution/lock state across calls, including paths leaving the critical section. Catalog signal: symbolic-execution."
+
+[conclusions.r164]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: XOR is valid syntax; need the analyzer's evidence for mistaking it for exponentiation."
+
+[conclusions.r165]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Track initialization/configuration of the same receiver across calls; inspect paths that bypass or replace the relevant setting. Catalog signal: symbolic-execution."
+
+[conclusions.r166]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Link declarations to references, respecting shadowing and non-textual/indirect uses. Counting equal spellings cannot establish non-use. Catalog signal: full-project."
+
+[conclusions.r167]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Requires the configured regular expression and its matching dialect; the catalog supplies no concrete comment text to flag."
+
+[conclusions.r168]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve the referenced declarations and compare against the project, schema or configuration model; one source unit may not contain that model."
+
+[conclusions.r169]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: The qualifier on allowed uses is the predicate, but the allowed contexts and exceptions are not listed."
+
+[conclusions.r170]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve each GO TO target paragraph and compare its owning module to the source; text order does not establish the target module."
+
+[conclusions.r171]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: Need the DB2 cursor categories and concurrency-mode exemptions; not all cursor declarations necessarily require the same clause."
+
+[conclusions.r172]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Configured forbidden-statement list is an input; no fixed statement inventory in the catalog."
+
+[conclusions.r173]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve PERFORM targets to their paragraph bodies before looking for GO TO there; inspecting only the call statement misses the transfer."
+
+[conclusions.r174]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: The standard's permitted forms and exceptions are not enumerated; need the normative definition before using a spelling test."
+
+[conclusions.r175]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Compare linked declarations/definitions or overrides, including those from headers, partial types or base declarations outside the file. Catalog signal: full-project."
+
+[conclusions.r176]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "{name} — Preliminary metadata: The title does not specify which precedence boundaries need explicit parentheses. Need the operator/exception table before treating all mixed operators alike."
+
+[conclusions.r177]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Resolve calls and mutations inside the expression before deciding whether evaluation has observable effects. Catalog signal: symbolic-execution."
+
+[conclusions.r178]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve operand types and, in C++, distinguish a built-in operator from an overload; raw token shape alone is not reliable."
+
+[conclusions.r179]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Determine whether one argument suffices after considering defaulted parameters, then inspect the selected constructor/conversion declaration."
+
+[conclusions.r180]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Determine the owning type, effective accessibility/member qualifications and relevant uses; isolated modifier tokens are insufficient."
+
+[conclusions.r181]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Identify captured bindings and determine whether the lambda escapes its creation scope; capture syntax alone does not establish its lifetime."
+
+[conclusions.r182]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Needs the specified metric definition, its scope, counting conventions and configured cutoff; not a token-presence rule."
+
+[conclusions.r183]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Throw/catch syntax is visible, but whether calls use exceptions may depend on their exception contracts. Verify the scope before using a lexical ban."
+
+[conclusions.r184]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Compare evaluated constants with the library's mathematical constants at the relevant precision; textual digits alone do not capture all representations."
+
+[conclusions.r185]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the standard nodiscard attribute on the appropriate declaration and its message argument, not arbitrary strings near the declaration."
+
+[conclusions.r186]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Determine the effective type and conversions at the operation, including aliases and inferred types where applicable; syntax alone may not expose them. Catalog signal: symbolic-execution."
+
+[conclusions.r187]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Follow suspension, resumption or failure paths through the coroutine promise/awaiter protocol rather than counting coroutine keywords."
+
+[conclusions.r188]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Match acquire/create and release/use operations on the same object and relevant paths; a second method call somewhere in the file proves little."
+
+[conclusions.r189]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Requires provenance from an external or sensitive value to this specific operation, accounting for intervening validation; sink presence alone is insufficient. Catalog signal: taint-analysis."
+
+[conclusions.r190]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Compare the actual symbol/dependency graph with the architect's intended component mapping, interface design or requested move; a local declaration cannot supply the intended model."
+
+[conclusions.r191]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Identify the declaration and inherited/interface naming obligations before applying a naming pattern; explicit implementations and overrides are not free to rename."
+
+[conclusions.r192]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "{name} — Empty nested if block reports; a comment-only if block does not. A switch with no sections still reports with an interior comment. Fixture: https://github.com/SonarSource/sonar-dotnet/blob/3b4dc384afab696075df3436e6d616fe088f40ee/analyzers/tests/SonarAnalyzer.Test/TestCases/EmptyNestedBlock.cs"
+
+[conclusions.r193]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "{name} — A standalone semicolon reports, including one inside a braced loop body; the direct body semicolon of a while, for or do loop does not. Fixture: https://github.com/SonarSource/sonar-dotnet/blob/3b4dc384afab696075df3436e6d616fe088f40ee/analyzers/tests/SonarAnalyzer.Test/TestCases/EmptyStatement.cs"
+
+[conclusions.r194]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve the framework attribute/annotation and the declared target (including aliases and named arguments) before evaluating its constraints."
+
+[conclusions.r195]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Resolve receiver, extension method and available overloads. Only suggest a replacement when it belongs to the intended API and receiver type."
+
+[conclusions.r196]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Track actual suppression directives and resolved suppression attributes rather than comments that merely discuss them."
+
+[conclusions.r197]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "{name} — Report each field/local declarator after the first, even across lines or comments. A comma between for-initializer variables is not this declaration kind. Fixture: https://github.com/SonarSource/sonar-dotnet/blob/3b4dc384afab696075df3436e6d616fe088f40ee/analyzers/tests/SonarAnalyzer.Test/TestCases/MultipleVariableDeclaration.cs"
+
+[conclusions.r198]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Track configuration/data on the same API object up to use, including defaults, reassignment and setup helpers."
+
+[conclusions.r199]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Requires a maintained policy for acceptable crypto/protocol settings and the APIs/configuration that select them."
+
+[conclusions.r200]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Match acquire/create and release/use operations on the same object and relevant paths; a second method call somewhere in the file proves little. Catalog signal: symbolic-execution."
+
+[conclusions.r201]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "{name} — A switch section containing default and only break reports, even with an additional case label; a comment immediately before or after break exempts it. Fixture: https://github.com/SonarSource/sonar-dotnet/blob/3b4dc384afab696075df3436e6d616fe088f40ee/analyzers/tests/SonarAnalyzer.Test/TestCases/SwitchDefaultClauseEmpty.cs"
+
+[conclusions.r202]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect effective assembly metadata, including generated attributes and project settings, not just a single type declaration."
+
+[conclusions.r203]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "{name} — Preliminary metadata: Need the loop/call edges and how the controlling values change across iterations or calls. Catalog signal: symbolic-execution."
+
+[conclusions.r204]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Parse the pattern with the language/runtime's regex dialect, escaping and options; validity is not a property of the enclosing string token."
+
+[conclusions.r205]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Interpret the EF query shape against navigation metadata and composed operations; repeated Include tokens do not establish the effective query."
+
+[conclusions.r206]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Determine nullability state and effective warning context at the suppression site, including project settings and local directives."
+
+[conclusions.r207]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: An extra terminator is a CSS syntax token, not a semicolon inside a string, comment or data URL."
+
+[conclusions.r208]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Requires CSS-specific grammar, feature/property tables or cascade modelling for this construct, including supported dialect/version exceptions."
+
+[conclusions.r209]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Compare normalized property names within one declaration block; vendor fallbacks and value differences need explicit exception fixtures."
+
+[conclusions.r210]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect the negation/type-test parse tree; a negated is-expression and an is! type test have distinct token order."
+
+[conclusions.r211]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: The sensitive source/trust setting must be linked to the storage or WebView operation in context; the API name alone is insufficient."
+
+[conclusions.r212]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Inspect instruction kind and argument form, not arbitrary text in a RUN command; check stage boundaries and expansion exceptions."
+
+[conclusions.r213]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Needs Docker instruction/stage semantics and shell/package/source conventions to recognize the requested build policy."
+
+[conclusions.r214]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Track stage-local state and ARG/FROM substitution; literal instruction counts or raw path/tag strings can misstate the effective image configuration."
+
+[conclusions.r215]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Interpret the nested syntax with its own parser and quoting/escaping rules."
+
+[conclusions.r216]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Check metadata tag pairs on the same declaration; string/attribute matching rules need confirmation."
+
+[conclusions.r217]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect declaration kind and identifier spelling against the configured name pattern; confirm exemptions. Identify the applicable workflow field or embedded shell first."
+
+[conclusions.r218]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Check that the outer suite contains the specific inner construct; comments, alternative branches and extra statements can rule out merging. Identify the applicable workflow field or embedded shell first."
+
+[conclusions.r219]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect comment trivia and attachment to the indicated source construct; confirm matching policy. Identify the applicable workflow field or embedded shell first."
+
+[conclusions.r220]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Count the named syntax elements within the enclosing construct; confirm threshold and exclusions. Identify the applicable workflow field or embedded shell first."
+
+[conclusions.r221]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Group literal occurrences in the source unit; confirm normalization, minimum length/count and exemptions. Identify the applicable workflow field or embedded shell first."
+
+[conclusions.r222]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect the terminating branch/default pattern of this particular chain; distinguish nested alternatives. Identify the applicable workflow field or embedded shell first."
+
+[conclusions.r223]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Resolve the referenced declaration and its uses; identical spellings can designate unrelated symbols."
+
+[conclusions.r224]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Compare token-normalized bodies or operands at the indicated sibling positions; scope, side-effect and allowed-duplication exceptions need fixtures. Identify the applicable workflow field or embedded shell first."
+
+[conclusions.r225]
+"phase" = "not_standalone"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Surfaces a frontend parse failure; no independent code-quality predicate apart from that diagnostic."
+
+[conclusions.r226]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Requires a domain policy for allowed settings or practices and their exceptions, not just a token match."
+
+[conclusions.r227]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Interpret the concrete cryptographic/protocol configuration against algorithm, mode or trust policy."
+
+[conclusions.r228]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Interpret the build or deployment tool’s directives, defaults and effective configuration."
+
+[conclusions.r229]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Track feasible execution paths and values reaching the indicated operation, not just its presence."
+
+[conclusions.r230]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Distinguish source, transformations/validation and reachable sensitive use; spelling alone is not exposure."
+
+[conclusions.r231]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Requires the specialized host/embedded language grammar, dialect and its construct-specific restrictions."
+
+[conclusions.r232]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect the declared routine and its terminal/required statements; confirm whether the spec also requires all-path analysis. Identify the applicable workflow field or embedded shell first."
+
+[conclusions.r233]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect the specified grammar construct and its immediate syntax-tree context; exceptions need fixtures. Identify the applicable workflow field or embedded shell first."
+
+[conclusions.r234]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect declaration kind and identifier spelling against the configured name pattern; confirm exemptions."
+
+[conclusions.r235]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect raw source lines without normalizing away the relevant line ending, padding or continuation character."
+
+[conclusions.r236]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Count the named syntax elements within the enclosing construct; confirm threshold and exclusions."
+
+[conclusions.r237]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Requires the metric definition, aggregation boundaries and reporting threshold."
+
+[conclusions.r238]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect the body/list for actual child nodes rather than whitespace; specify treatment of comments and deliberate stubs."
+
+[conclusions.r239]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Requires a concrete token tree preserving grouping, with exceptions for precedence and required delimiters."
+
+[conclusions.r240]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Establish the declared or inferred types involved; the token sequence alone does not determine compatibility."
+
+[conclusions.r241]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect comment trivia and attachment to the indicated source construct; confirm matching policy."
+
+[conclusions.r242]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect the specified grammar construct and its immediate syntax-tree context; exceptions need fixtures."
+
+[conclusions.r243]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Group literal occurrences in the source unit; confirm normalization, minimum length/count and exemptions."
+
+[conclusions.r244]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Source token boundaries and physical line/column positions supply the formatting evidence."
+
+[conclusions.r245]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect the terminating branch/default pattern of this particular chain; distinguish nested alternatives."
+
+[conclusions.r246]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the indicated lexical or statement kind under the target grammar/version; ignore the same spelling in trivia or text."
+
+[conclusions.r247]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Count only eligible ancestors along the current syntax path; reset at the rule’s scope boundaries and compare to its depth limit."
+
+[conclusions.r248]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Count immediate elements of the named list/construct, not descendants in a nested construct; confirm limit and exclusions."
+
+[conclusions.r249]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Compare token-normalized bodies or operands at the indicated sibling positions; scope, side-effect and allowed-duplication exceptions need fixtures."
+
+[conclusions.r250]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Test ancestor kinds within the relevant syntactic scope, not mere adjacency or total node count."
+
+[conclusions.r251]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Distinguish credential material from examples/identifiers using credential/API-specific recognition and exclusions."
+
+[conclusions.r252]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Resolve framework symbols and the associated component, callback or configuration contract."
+
+[conclusions.r253]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect the specified token form in its lexical context, excluding unrelated strings or comments."
+
+[conclusions.r254]
+"phase" = "needs_specialist"
+"confidence" = "high"
+"rationale" = "Preliminary metadata: {name} — Requires the metric definition, aggregation boundaries and reporting threshold."
+
+[conclusions.r255]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Compare definitions or relationships outside the immediate file against the applicable project model."
+
+[conclusions.r256]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the actual API target/receiver and applicable signature rather than matching call text."
+
+[conclusions.r257]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Bind credential-taking APIs and trace literal values into their arguments; distinguish this credential-use rule from generic secret-text recognition."
+
+[conclusions.r258]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Check positions of immediate syntax children or tokens within the declaration; unrelated nested lists do not set the order."
+
+[conclusions.r259]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Use comment-token kind, delimiters, content and attachment; delimiter-looking text in a literal is not a comment."
+
+[conclusions.r260]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — Need the anonymous-struct nesting/member threshold defining “complex”."
+
+[conclusions.r261]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Follow acquisition, aliases and release/use over normal and exceptional paths."
+
+[conclusions.r262]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Check that the outer suite contains the specific inner construct; comments, alternative branches and extra statements can rule out merging."
+
+[conclusions.r263]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the statement and its enclosing handler, loop or function; nested functions introduce independent scopes."
+
+[conclusions.r264]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect base/interface contracts and resolved members across the hierarchy."
+
+[conclusions.r265]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect delimiters and branch/body node kinds; formatting alone cannot distinguish a compound statement."
+
+[conclusions.r266]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — No name lengths, allowlist or context defining a descriptive identifier."
+
+[conclusions.r267]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Look for a wildcard import node; deciding the replacement symbols is a separate semantic question."
+
+[conclusions.r268]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Order the immediate clauses, declarations or specifiers by source position and check the prescribed sequence."
+
+[conclusions.r269]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Compare the source basename/module path with the declared or exported name or configured naming pattern."
+
+[conclusions.r270]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Resolve spring registrations, annotations/decorators or model members; the check applies only to the corresponding framework role."
+
+[conclusions.r271]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the indicated lexical or statement kind under the target grammar/version; ignore the same spelling in trivia or text. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r272]
+"phase" = "defer_status"
+"confidence" = "high"
+"rationale" = "Preliminary metadata: {name} — Catalogue status is DEPRECATED; defer rather than plan a new check."
+
+[conclusions.r273]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect raw source lines without normalizing away the relevant line ending, padding or continuation character. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r274]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect the specified token form in its lexical context, excluding unrelated strings or comments. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r275]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect comment trivia and attachment to the indicated source construct; confirm matching policy. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r276]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Source token boundaries and physical line/column positions supply the formatting evidence. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r277]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect declaration kind and identifier spelling against the configured name pattern; confirm exemptions. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r278]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Count the named syntax elements within the enclosing construct; confirm threshold and exclusions. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r279]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Check that the outer suite contains the specific inner construct; comments, alternative branches and extra statements can rule out merging. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r280]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect the body/list for actual child nodes rather than whitespace; specify treatment of comments and deliberate stubs. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r281]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Requires a concrete token tree preserving grouping, with exceptions for precedence and required delimiters. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r282]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the statement and its enclosing handler, loop or function; nested functions introduce independent scopes. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r283]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Group literal occurrences in the source unit; confirm normalization, minimum length/count and exemptions. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r284]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Determine whether the incoming or assigned value is read before overwrite on any feasible path, not merely whether the identifier reappears."
+
+[conclusions.r285]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Count only eligible ancestors along the current syntax path; reset at the rule’s scope boundaries and compare to its depth limit. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r286]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Use comment-token kind, delimiters, content and attachment; delimiter-looking text in a literal is not a comment. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r287]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Compare the source basename/module path with the declared or exported name or configured naming pattern. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r288]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify real test/fixture/assertion APIs and test scope, including wrappers or aliases."
+
+[conclusions.r289]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect the specified grammar construct and its immediate syntax-tree context; exceptions need fixtures. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r290]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Compare token-normalized bodies or operands at the indicated sibling positions; scope, side-effect and allowed-duplication exceptions need fixtures. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r291]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Resolve fastapi registrations, annotations/decorators or model members; the check applies only to the corresponding framework role."
+
+[conclusions.r292]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify real pytest tests, marks, decorators or fixtures (aliases and fixture resolution matter) before checking the stated contract."
+
+[conclusions.r293]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Look for a wildcard import node; deciding the replacement symbols is a separate semantic question. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r294]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Test ancestor kinds within the relevant syntactic scope, not mere adjacency or total node count. Requires notebook code-cell extraction and source mapping."
+
+[conclusions.r295]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Resolve django registrations, annotations/decorators or model members; the check applies only to the corresponding framework role."
+
+[conclusions.r296]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Parse the embedded pattern and account for its regex dialect, flags and host escaping."
+
+[conclusions.r297]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — Need examples of assignment-expression contexts deemed confusing."
+
+[conclusions.r298]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — No type-test forms or examples distinguishing confusing from valid."
+
+[conclusions.r299]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Requires AWS service/resource and SDK or policy semantics, including implied/default settings."
+
+[conclusions.r300]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the numpy operation/model and bind its operands and options; user-defined objects can expose the same surface API."
+
+[conclusions.r301]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the pandas operation/model and bind its operands and options; user-defined objects can expose the same surface API."
+
+[conclusions.r302]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Resolve flask registrations, annotations/decorators or model members; the check applies only to the corresponding framework role."
+
+[conclusions.r303]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the tensorflow operation/model and bind its operands and options; user-defined objects can expose the same surface API."
+
+[conclusions.r304]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the pytorch operation/model and bind its operands and options; user-defined objects can expose the same surface API."
+
+[conclusions.r305]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the scikit-learn operation/model and bind its operands and options; user-defined objects can expose the same surface API."
+
+[conclusions.r306]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the asynchronous API/task and its enclosing execution context; similar ordinary calls do not have that contract."
+
+[conclusions.r307]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — Need the Python template operations and alternatives to which the match recommendation applies."
+
+[conclusions.r308]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Resolve pydantic registrations, annotations/decorators or model members; the check applies only to the corresponding framework role."
+
+[conclusions.r309]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — No list of logging APIs, arguments or usage patterns constituting a violation."
+
+[conclusions.r310]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify the pyspark operation/model and bind its operands and options; user-defined objects can expose the same surface API."
+
+[conclusions.r311]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Compare physical token columns or lines of the paired delimiters/keywords, using the parsed block to find its matching boundary."
+
+[conclusions.r312]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect annotation syntax and suppression values at the annotated declaration, not ordinary comment text."
+
+[conclusions.r313]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Lex the original literal spelling and its escape boundaries before decoding; delimiters and raw forms affect interpretation."
+
+[conclusions.r314]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — No number-pattern grammar or examples of irregularity."
+
+[conclusions.r315]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — The surrounding expression forms counted as complex are not enumerated."
+
+[conclusions.r316]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — No operator-pair or precedence table distinguishing acceptable omissions."
+
+[conclusions.r317]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "Preliminary metadata: {name} — Compare the project dependency/component graph to its architect-supplied target or directive."
+
+[conclusions.r318]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Evaluate rendered element/role and accessible-name or interaction rules against the accessibility model."
+
+[conclusions.r319]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — Need the switch case-count, fall-through and branching exceptions defining “simpler”."
+
+[conclusions.r320]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — No listed strict-mode contexts that merit a finding."
+
+[conclusions.r321]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify react component, hook or template context and the meaning of the property/call within that lifecycle."
+
+[conclusions.r322]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — No definition of where removing a spread preserves the resulting value and effects."
+
+[conclusions.r323]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Identify vue component, hook or template context and the meaning of the property/call within that lifecycle."
+
+[conclusions.r324]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — Simplification criteria and eligible precondition APIs are unspecified."
+
+[conclusions.r325]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Interpret manifest paths, container/resource roles and effective Kubernetes/Helm defaults or policy."
+
+[conclusions.r326]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Requires the language preprocessor/translation environment to interpret directives or expansions."
+
+[conclusions.r327]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — “Visually ambiguous” does not identify the conflicting declaration/expression forms."
+
+[conclusions.r328]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — Grouping exceptions and the precedence combinations requiring parentheses are unspecified."
+
+[conclusions.r329]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — No list of disallowed switch shapes or clause exceptions."
+
+[conclusions.r330]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Toolchain language mode, representation or platform rules determine which operations qualify."
+
+[conclusions.r331]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Preliminary metadata: {name} — No accepted identifier grammar or standard subclauses supplied."
+
+[conclusions.r332]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Relate the operation’s length/count to the available storage on the paths reaching it; a call-name match cannot establish bounds."
+
+[conclusions.r333]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Interpret the SQL dialect, statement roles and database semantics rather than searching source strings."
+
+[conclusions.r334]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Inspect the declared routine and its terminal/required statements; confirm whether the spec also requires all-path analysis."
+
+[conclusions.r335]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Consult schema/object definitions and resolve references; the individual query text need not carry that information."
+
+[conclusions.r336]
+"phase" = "needs_specialist"
+"confidence" = "high"
+"rationale" = "Preliminary metadata: {name} — Reports diagnostics from the language frontend; recovery and accepted dialect must match the parser."
+
+[conclusions.r337]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Preliminary metadata: {name} — Interpret the PostgreSQL format mini-language, positional and indirect-width references against the format call, including escaped percent signs."
+
+[conclusions.r338]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "Source-checked: {name} — Verified against pinned sonar-python analyzer and fixture: Count selected statement starts by line (including inline suites); exempt a sole ellipsis body in a function/class."
+
+[conclusions.r339]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "Source-checked: {name} — Verified against pinned sonar-python analyzer and fixture: Sole nested if with merge-compatible branches; exclude intervening comments, assignment conditions and overlong merged lines."
+
+[conclusions.r340]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "Source-checked: {name} — Verified against pinned sonar-python analyzer and fixture: Concrete grouping nodes distinguish redundant layers from a tuple argument or required generator delimiters. Exception-handler grouping also depends on target Python version."
+
+[conclusions.r341]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "Source-checked: {name} — Verified against pinned sonar-python analyzer and fixture: Check each physical line after CRLF/LF/CR splitting for trailing whitespace, including whitespace-only lines."
+
+[conclusions.r342]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "Source-checked: {name} — Verified against pinned sonar-python analyzer and fixture: Find a conditional-expression ancestor, including through parentheses; respect comprehension exclusion."
+
+[conclusions.r343]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Measure physical line width under the configured limit; tabs, exclusions and column units need calibration."
+
+[conclusions.r344]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Count lines in one file with the analyzer's convention for blank and comment lines."
+
+[conclusions.r345]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Inspect an outer if whose sole body statement is another if; check alternative branches and siblings."
+
+[conclusions.r346]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Count formal parameters within each signature; verify thresholds and declaration exemptions."
+
+[conclusions.r347]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Resolve operand/receiver types and overloads; identical syntax can denote different operations."
+
+[conclusions.r348]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Presence, order or nesting of the named grammar nodes is visible in one parse tree; confirm accepted variants."
+
+[conclusions.r349]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Group repeated string literals in the file; minimum length, occurrence threshold and excluded positions need confirmation."
+
+[conclusions.r350]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Measure nesting of the specified statement kinds; node depth and raw brace depth are not interchangeable."
+
+[conclusions.r351]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Measure line span inside the named construct; do not count the whole file or assume blank-line policy."
+
+[conclusions.r352]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Syntactically repeated operands/conditions are evidence, but repeated calls, mutations or overloaded operators may not produce the same value."
+
+[conclusions.r353]
+"phase" = "not_standalone"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Reports front-end parse failure, not an independent source-quality predicate."
+
+[conclusions.r354]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Bind the named API or member and arguments to the actual declaration; names alone can denote user-defined code."
+
+[conclusions.r355]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Cognitive Complexity depends on language-specific flow breaks and nesting increments, not statement count alone."
+
+[conclusions.r356]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Determine whether the null test and the selected value refer to the same expression; repeated evaluation can change behavior."
+
+[conclusions.r357]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Resolve download.file and the effective mode argument; a same-named function need not implement this API."
+
+[conclusions.r358]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Resolve declarations and all applicable uses, including shadowing and indirect references."
+
+[conclusions.r359]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Parse R's sprintf format language and relate conversion positions to the argument list."
+
+[conclusions.r360]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Evaluate reachable paths, exits and state changes; statement presence alone does not establish the behavior."
+
+[conclusions.r361]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Trace value origins, transformations and uses; the decisive value need not be a literal at the reported site."
+
+[conclusions.r362]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Inspect literal spelling or a literal in the indicated syntactic position; do not infer computed values."
+
+[conclusions.r363]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Compare native routine uses against the package's registration table, which may live in another language/file."
+
+[conclusions.r364]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Package hook name and signature must be checked against R's package lifecycle contract."
+
+[conclusions.r365]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Requires provenance from an external or sensitive value to this specific operation, accounting for intervening validation; sink presence alone is insufficient."
+
+[conclusions.r366]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "{name} — Preliminary metadata: Distinguish untrusted pattern input or costly pattern use at a regex sink; a regex call by itself is not the finding."
+
+[conclusions.r367]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Identify the declaration category in the parse tree and compare its identifier with the configured spelling convention."
+
+[conclusions.r368]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Need the expression complexity metric's operator set, weighting and threshold before scoring an expression."
+
+[conclusions.r369]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Inspect the enclosed body for content; confirm treatment of comments and intentional empty constructs."
+
+[conclusions.r370]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Detect a missing final alternative in the parsed chain, not simply absence of an else/default token anywhere in the file."
+
+[conclusions.r371]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Compare the opening file header to the configured license text or pattern."
+
+[conclusions.r372]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Distinguish IBM RPG specification forms, operand roles and fixed/free-form dialect conventions before interpreting this construct."
+
+[conclusions.r373]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Evaluate the language's decision-point metric and threshold per routine."
+
+[conclusions.r374]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Trace opened USROPN files to closes on each applicable exit path."
+
+[conclusions.r375]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Embedded SELECT needs a SQL parser and join-count conventions, in addition to the RPG front end."
+
+[conclusions.r376]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Check that the two sides of assignment refer to the same storage, not merely equally spelled member names."
+
+[conclusions.r377]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Compare bodies of alternatives in the same conditional; confirm handling of fall-through and empty alternatives."
+
+[conclusions.r378]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Track record-format state between the clear operation and each use."
+
+[conclusions.r379]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Resolve field references across subprocedures and distinguish local from global storage."
+
+[conclusions.r380]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Determine how debug options are set and whether this configuration is used in production."
+
+[conclusions.r381]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Tab characters have a direct file-local spelling; confirm which token contexts are excluded."
+
+[conclusions.r382]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Distinguish the named operator or punctuation by token kind and parent expression, not substring search."
+
+[conclusions.r383]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Resolve parameter references and determine whether the signature is constrained by a callback, interface or override."
+
+[conclusions.r384]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Inspect address-shaped literals, with exclusions for reserved/example addresses to be checked against the spec."
+
+[conclusions.r385]
+"phase" = "needs_specialist"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Needs a credential recognizer for this secret class, including contextual exclusions for example/nonsecret values."
+
+[conclusions.r386]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Compare function bodies within a file, accounting for empty, short or otherwise exempt implementations."
+
+[conclusions.r387]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Requires SQL dialect or engine rules and metadata for the named construct; generic token matching is insufficient."
+
+[conclusions.r388]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Metadata: {name} — The title does not say which combinations of unless, negation and else count as confusing."
+
+[conclusions.r389]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Establish the effective configuration including defaults, enclosing scope and overrides rather than inspecting a single flag."
+
+[conclusions.r390]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Interpret platform permission modes and defaults; a visible numeric argument alone does not establish world access."
+
+[conclusions.r391]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Trace the origin of the IV passed to the cipher; the call does not establish unpredictability."
+
+[conclusions.r392]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Tagged Clippy: audit the corresponding Rust lint and its compiler representation, macro and type assumptions before considering a syntax approximation."
+
+[conclusions.r393]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Needs a maintained algorithm policy plus the purpose of the hash; a function-name match loses context."
+
+[conclusions.r394]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Needs the relevant regex dialect parser and its pattern semantics, not just source-language tokens."
+
+[conclusions.r395]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Portability of discriminants depends on Rust representation and target integer widths."
+
+[conclusions.r396]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Relate the case conversion of the scrutinee to the actual match patterns; not a style check on literal casing alone."
+
+[conclusions.r397]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Resolve the callee to the containing method/function; matching the spelling alone misses indirect dispatch."
+
+[conclusions.r398]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Identify the blocking API by its binding and check whether the enclosing execution context is async."
+
+[conclusions.r399]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Requires the active Clippy placeholder-name list and its scope exemptions."
+
+[conclusions.r400]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Check whether the expression reads the same storage updated by the compound assignment."
+
+[conclusions.r401]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Resolve the effective return type, which need not be spelled as unit in the declaration."
+
+[conclusions.r402]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Inspect the opening doc-comment token and following punctuation, not exclamation marks in prose generally."
+
+[conclusions.r403]
+"phase" = "needs_specialist"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Needs the named service’s token/key formats and context filters; a long literal alone is not evidence."
+
+[conclusions.r404]
+"phase" = "needs_specialist"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Distinguish private key material and its supported encodings from public identifiers or example data."
+
+[conclusions.r405]
+"phase" = "needs_specialist"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Interpret credential-bearing fields or connection strings and exclude placeholders; arbitrary password text has no unique spelling."
+
+[conclusions.r406]
+"phase" = "needs_specialist"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Recognize the provider-specific secret-bearing endpoint format and distinguish public/example URL text."
+
+[conclusions.r407]
+"phase" = "needs_specialist"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Requires inspecting keystore/container content; ordinary text token matching does not identify embedded private keys."
+
+[conclusions.r408]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Compare effective protocol selection and negotiated/default versions with TLS policy."
+
+[conclusions.r409]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Metadata: {name} — Need the rule's definition of an error message and how it treats logging wrappers or externally redirected stderr."
+
+[conclusions.r410]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Metadata: {name} — Metadata does not define a descriptive name or which positional-argument usages require a local alias."
+
+[conclusions.r411]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Interpret package-manager resolution/lock semantics and what counts as a verified version."
+
+[conclusions.r412]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Bind jumps and other label uses to the actual target before calling a label unused."
+
+[conclusions.r413]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Requires a crypto/API policy for the named operation, including algorithm/configuration defaults and accepted contexts."
+
+[conclusions.r414]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Symbolic-execution tag: evaluate feasible paths and value state rather than matching expression text."
+
+[conclusions.r415]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Interpret the provider resource and effective transport/storage encryption configuration, including defaults and references."
+
+[conclusions.r416]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Compare provider-specific lifecycle/log settings and inherited defaults with the rule’s required state or threshold."
+
+[conclusions.r417]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Cloud configuration policy: interpret the relevant provider resource schema, defaults and references for this setting."
+
+[conclusions.r418]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Interpret provider policy actions, role identifiers and resource scopes; wildcard/grant meaning comes from the IAM model."
+
+[conclusions.r419]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Evaluate the resource access model and attached network/access settings; one local attribute need not determine exposure."
+
+[conclusions.r420]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Inspect decoded code points for bidi control characters, not visually reordered glyphs."
+
+[conclusions.r421]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Inspect decoded code points in the Unicode tag range; the visible rendering is not reliable evidence."
+
+[conclusions.r422]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Count consecutive variation-selector code points; verify range and run-length threshold."
+
+[conclusions.r423]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Determine package ecosystem and tracked lockfile presence across the repository."
+
+[conclusions.r424]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Compare actual module/dependency graph with project-specific intended architecture or architect directive."
+
+[conclusions.r425]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Security analyzer: establish how values reach the named operation, including origins and intervening validation."
+
+[conclusions.r426]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "Upstream test: {name} — SonarJS S1066 tests: sole nested if with no else is mergeable; siblings or either else suppress."
+
+[conclusions.r427]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Catalogue explicitly tags this check type-dependent; resolve operand, member or call types before judging the syntax."
+
+[conclusions.r428]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "Upstream test: {name} — SonarJS S134 tests: count nesting of selected statements, not brace depth; else-if continues the same level."
+
+[conclusions.r429]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "Upstream test: {name} — SonarJS S1479 tests: count nonempty case bodies against configured limit, excluding default."
+
+[conclusions.r430]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Requires component framework semantics and its template/JSX or component lifecycle conventions."
+
+[conclusions.r431]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Metadata: {name} — Need to know which placements or combinations of strict-mode directives are considered problematic."
+
+[conclusions.r432]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Resolve test-library calls/aliases and their test, suite or hook context to distinguish them from ordinary code."
+
+[conclusions.r433]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Check the indicated clause, keyword or modifier at its parsed declaration/statement, with dialect-specific exceptions."
+
+[conclusions.r434]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Pair accessors by property identity and enclosing class, accounting for computed names and inheritance."
+
+[conclusions.r435]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Identify functions used as constructors before applying the uppercase convention; not all callable declarations are constructors."
+
+[conclusions.r436]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Compare the local default export identifier to the containing filename; verify normalization and anonymous-export handling."
+
+[conclusions.r437]
+"phase" = "candidate_local"
+"confidence" = "high"
+"rationale" = "Upstream test: {name} — SonarJS S3358 tests: nested ternary reported, with nesting boundaries at functions and array/object literals."
+
+[conclusions.r438]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Resolve module specifiers before deciding that two imports target the same module."
+
+[conclusions.r439]
+"phase" = "needs_semantics"
+"confidence" = "high"
+"rationale" = "Metadata: {name} — Type-dependent regex check: resolve pattern/receiver context and then interpret regex syntax and flags; host-language AST alone is insufficient."
+
+[conclusions.r440]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Identify the assertion API and compare expected and actual arguments; a call name alone does not establish an assertion."
+
+[conclusions.r441]
+"phase" = "needs_spec"
+"confidence" = "low"
+"rationale" = "Metadata: {name} — Stability might concern time, randomness or scheduling; no trigger or supported API is specified here."
+
+[conclusions.r442]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Interpret cloud resource or IAM policy definitions using provider defaults and the infrastructure library's resource model."
+
+[conclusions.r443]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Recognize the indicated secret format in context and exclude nonsecret examples; requires secret-scanner policy."
+
+[conclusions.r444]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Whether an escape is redundant depends on literal context, delimiter, regex dialect and parser behavior."
+
+[conclusions.r445]
+"phase" = "candidate_local"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Inspect the catch binding identifier against the naming convention, with destructuring and missing bindings handled separately."
+
+[conclusions.r446]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Determine which properties an object defines, including computed names, class members and spreads; a literal then key is only one case."
+
+[conclusions.r447]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Compare the purported polyfill with project target environments and native compatibility data."
+
+[conclusions.r448]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Bind the attribute/annotation and its target; account for aliases, inheritance or declarations in other files."
+
+[conclusions.r449]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Determine effective accessibility including containing types and language defaults, not just presence of Public or Private."
+
+[conclusions.r450]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Recognize actual event handlers from bindings, signatures and Handles clauses before applying the naming convention."
+
+[conclusions.r451]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Establish whether the property exposes a setter but no getter on the actual property symbol."
+
+[conclusions.r452]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Distinguish rethrowing the caught exception from raising a different exception; check the other handler actions."
+
+[conclusions.r453]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Inspect the project's root namespace as well as the file's explicit Namespace declarations."
+
+[conclusions.r454]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Combine file-level Option directives with project/compiler defaults to determine the effective setting."
+
+[conclusions.r455]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Identify the time provider or direct clock access in use; a call spelled Now is not necessarily the framework clock."
+
+[conclusions.r456]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Match Struts filter declarations to filter-map references in the deployment descriptor."
+
+[conclusions.r457]
+"phase" = "needs_semantics"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Establish the configuration scope of Struts form names before comparing declarations for uniqueness."
+
+[conclusions.r458]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Identify Maven coordinates in their POM context (project, parent, dependency) and apply the appropriate naming policy."
+
+[conclusions.r459]
+"phase" = "needs_specialist"
+"confidence" = "medium"
+"rationale" = "Metadata: {name} — Mule config vocabulary and expression/placeholder semantics determine which XML values implement this policy."
