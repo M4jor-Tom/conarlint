@@ -1,4 +1,4 @@
-# jq -se -f tests/roadmap.jq community-rules.json goldens/expected.json roadmap.json
+# jq -se -f tests/roadmap.jq community-rules.json goldens/expected.json docs/roadmap.json
 .[0] as $catalog | .[1] as $goldens | .[2] as $plan |
 INDEX($catalog.rules[]; .key) as $byKey |
 [$plan.phases[].checks[]] as $checks |

@@ -50,7 +50,7 @@
       packages.${system} = { default = conarlint; inherit reference; };
       checks.${system} = {
         roadmap = pkgs.runCommand "conarlint-roadmap-check" {} ''
-          ${pkgs.jq}/bin/jq -se -f ${./tests/roadmap.jq} ${./community-rules.json} ${./goldens/expected.json} ${./roadmap.json} > $out
+          ${pkgs.jq}/bin/jq -se -f ${./tests/roadmap.jq} ${./community-rules.json} ${./goldens/expected.json} ${./docs/roadmap.json} > $out
         '';
         release = pkgs.runCommand "conarlint-release-tests" {} ''
           ${pkgs.python3}/bin/python -I ${./tests/release.py} ${conarlint}/bin/conarlint ${./goldens}

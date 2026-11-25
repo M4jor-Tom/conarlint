@@ -16,10 +16,10 @@ nix flake check
 
 The input defaults to the current directory. The scanner reads regular `*.py` files, honors `.gitignore` and `.ignore`, skips `.git`, `.venv`, and `__pycache__`, and does not follow file symlinks. Output paths are relative to the scanned root. Lines start at 1; columns, when present, are UTF-16 offsets starting at 0 with an exclusive end. An empty array means no findings. Exit `0` means the scan succeeded, even with findings; exit `2` means a usage or scan error. For a CI gate, use `set -o pipefail; nix run . -- . | jq -e 'length == 0'` in Bash.
 
-The [rule roadmap](roadmap.json) lists every check in the catalog snapshot. To see the next proposed batch:
+The [rule roadmap](docs/roadmap.json) lists every check in the catalog snapshot. To see the next proposed batch:
 
 ```sh
-jq -r '.phases[].checks[] | select(.status == "next") | [.key, .name] | @tsv' roadmap.json
+jq -r '.phases[].checks[] | select(.status == "next") | [.key, .name] | @tsv' docs/roadmap.json
 ```
 
 ## What is verified
