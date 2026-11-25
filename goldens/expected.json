@@ -1,0 +1,59 @@
+[
+  {
+    "rule": "python:S3358",
+    "path": "goldens/S3358/valid.py",
+    "issues": []
+  },
+  {
+    "rule": "python:S3358",
+    "path": "goldens/S3358/invalid.py",
+    "issues": [
+      {
+        "message": "Extract this nested conditional expression into an independent statement.",
+        "startLine": 2,
+        "startColumn": 24,
+        "endLine": 2,
+        "endColumn": 44,
+        "secondary": [
+          {
+            "message": "Parent conditional expression.",
+            "startLine": 2,
+            "startColumn": 46,
+            "endLine": 2,
+            "endColumn": 48
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "rule": "python:S1131",
+    "path": "goldens/S1131/valid.py",
+    "issues": []
+  },
+  {
+    "rule": "python:S1131",
+    "path": "goldens/S1131/invalid.py",
+    "issues": [
+      {
+        "message": "Remove the useless trailing whitespaces at the end of this line.",
+        "line": 2
+      }
+    ]
+  },
+  {
+    "rule": "python:OneStatementPerLine",
+    "path": "goldens/OneStatementPerLine/valid.py",
+    "issues": []
+  },
+  {
+    "rule": "python:OneStatementPerLine",
+    "path": "goldens/OneStatementPerLine/invalid.py",
+    "issues": [
+      {
+        "message": "At most one statement is allowed per line, but 3 statements were found on this line.",
+        "line": 2
+      }
+    ]
+  }
+]

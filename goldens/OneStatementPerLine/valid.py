@@ -1,0 +1,4 @@
+def reserve(): ...
+
+reserve()
+reserve()
