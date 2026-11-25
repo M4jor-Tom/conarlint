@@ -16,6 +16,12 @@ nix flake check
 
 The input defaults to the current directory. The scanner reads regular `*.py` files, honors `.gitignore` and `.ignore`, skips `.git`, `.venv`, and `__pycache__`, and does not follow file symlinks. Output paths are relative to the scanned root. Lines start at 1; columns, when present, are UTF-16 offsets starting at 0 with an exclusive end. An empty array means no findings. Exit `0` means the scan succeeded, even with findings; exit `2` means a usage or scan error. For a CI gate, use `set -o pipefail; nix run . -- . | jq -e 'length == 0'` in Bash.
 
+The [rule roadmap](roadmap.json) lists every check in the catalog snapshot. To see the next proposed batch:
+
+```sh
+jq -r '.phases[].checks[] | select(.status == "next") | [.key, .name] | @tsv' roadmap.json
+```
+
 ## What is verified
 
 Each rule has an original `valid.py` and `invalid.py` in [goldens/](goldens/). `nix flake check` runs the released **Sonar Python analyzer 5.33.0.48743** check classes individually on these inputs and compares their output with [expected.json](goldens/expected.json). It also runs the packaged CLI on individual rule selections and on the combined fixture repo, rejecting extra or missing findings and mismatched paths, primary locations or messages. To inspect a fresh reference without updating any goldens:
