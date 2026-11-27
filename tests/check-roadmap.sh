@@ -6,6 +6,11 @@ nix flake check --no-update-lock-file .
 root_uri=$(python3 -c 'from pathlib import Path; print("git+" + Path.cwd().as_uri())')
 view=$(mktemp)
 trap 'rm -f "$view"' EXIT
+# Compare real bytes, not parsed JSON or a hash derived from the Rust rows.
+export CONARLINT_BIN
+CONARLINT_BIN=$(nix build --no-link --print-out-paths .)/bin/conarlint
+"$CONARLINT_BIN" --dump-detections > "$view"
+git cat-file blob fe7e01579399ac49195f813c179a0b7c3bdd41fb | cmp - "$view"
 python3 tools/registry.py > "$view"
 blob=$(jq -er '.catalog.gitBlob' "$view")
 git cat-file blob "$blob" | jq -e --slurpfile view "$view" '
@@ -27,6 +32,6 @@ while IFS= read -r claim; do
   jq -en --argjson claim "$claim" --slurpfile manifest "$source/goldens/expected.json" '
     ($claim.keys - ($manifest[0] | map(.rule) | unique)) as $missing |
     if $missing == [] then true else error("\($claim.tag) lacks claimed rules: \($missing)") end' >/dev/null
-  python3 -I tests/release.py "$bin" "$source/goldens"
+  python3 -I "$source/tests/release.py" "$bin" "$source/goldens"
   printf 'Verified %s at %s\n' "$tag" "$rev"
 done < <(jq -c '.[]' <<< "$claims")

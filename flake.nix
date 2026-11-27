@@ -31,7 +31,16 @@
         cargoLock.lockFile = ./Cargo.lock;
         HOONARQUBE_BIN = "${engine}/bin/hoonarqube";
         OXLINT_BIN = "${pkgs.oxlint}/bin/oxlint";
+        TSGOLINT_BIN = "${pkgs.tsgolint}/bin/tsgolint";
         OXLINT_CONFIG = "${./oxlint.json}";
+        SONARPYTHON_RULES = "${pythonClasses}/rules.json";
+        SONARJS_RULES = "${jsBundle}/rules.json";
+        SONARPYTHON_BIN = pkgs.writeShellScript "sonarpython" ''
+          exec ${pkgs.jdk21}/bin/java -cp '${pythonClasses}:${classpath}' SonarPython
+        '';
+        SONARJS_BIN = pkgs.writeShellScript "sonarjs" ''
+          exec ${pkgs.python3}/bin/python -I ${./adapters/sonarjs.py} ${jsBundle} ${pkgs.nodejs_24}/bin/node ${pkgs.grpcurl}/bin/grpcurl
+        '';
         meta.mainProgram = "conarlint";
       };
       jar = group: name: version: sha256: pkgs.fetchurl {
@@ -44,31 +53,35 @@
         (jar "org/slf4j" "slf4j-api" "2.0.18" "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55")
       ];
       sonarJS = jar "org/sonarsource/javascript" "sonar-javascript-plugin" "14.6.0.46571" "sha256-h9HnT+yp7hP/2QkPj0Uk1I7A3nOen9hHsIBDCurhJow=";
+      pythonClasses = pkgs.runCommand "sonarpython-adapter" {} ''
+        mkdir -p $out
+        ${pkgs.jdk21}/bin/javac -proc:none -cp '${classpath}' -d $out ${./adapters/SonarPython.java}
+        ${pkgs.jdk21}/bin/java -cp "$out:${classpath}" SonarPython --rules > $out/rules.json
+      '';
+      jsBundle = pkgs.runCommand "sonarjs-adapter" { nativeBuildInputs = [ pkgs.unzip pkgs.jdk21 ]; } ''
+        set -o pipefail
+        mkdir -p $out
+        unzip -p ${sonarJS} sonarjs-1.0.0.tgz | tar xz -C $out
+        unzip -p ${sonarJS} grpc/src/proto/analyze-project.proto > $out/analyze-project.proto
+        javac -proc:none -cp '${sonarJS}:${classpath}' -d . ${./adapters/SonarJsRules.java}
+        java -cp '.:${sonarJS}:${classpath}' SonarJsRules > $out/rules.json
+      '';
       fixtures = pkgs.lib.fileset.toSource {
         root = ./goldens;
-        fileset = pkgs.lib.fileset.difference ./goldens ./goldens/expected.json;
+        fileset = pkgs.lib.fileset.fileFilter (f: !f.hasExt "json") ./goldens;
       };
-      reference = pkgs.runCommand "sonar-golden-reference.json" {
-        nativeBuildInputs = [ pkgs.jdk21 pkgs.unzip pkgs.nodejs_24 pkgs.grpcurl pkgs.python3 pkgs.jq ];
-      } ''
-        set -o pipefail
+      engineRules = pkgs.runCommand "conarlint-engine-rules.json" {} ''
         cp -r ${fixtures} goldens
-        javac -proc:none -cp '${classpath}' -d . ${./tests/oracle/Oracle.java}
-        java -cp '.:${classpath}' Oracle > python.json
-        unzip -p ${sonarJS} sonarjs-1.0.0.tgz | tar xz
-        unzip -p ${sonarJS} grpc/src/proto/analyze-project.proto > analyze-project.proto
-        node package/bin/server.cjs 0 127.0.0.1 false 0 >bridge.log 2>&1 &
-        pid=$!
-        trap 'kill "$pid" 2>/dev/null || true' EXIT
-        timeout 120 sh -c 'until grep -q "listening on 127.0.0.1:" bridge.log; do kill -0 "$1" || exit 1; sleep 0.1; done' sh "$pid" || { cat bridge.log >&2; exit 1; }
-        address=$(sed -n 's/^gRPC analyze-project server listening on //p' bridge.log)
-        python -I ${./tests/oracle/sonarjs.py} "$address" > js.json || { cat bridge.log >&2; exit 1; }
-        jq -s 'add' python.json js.json > $out
+        ${conarlint}/bin/conarlint --engine-rules . > $out
+      '';
+      reference = pkgs.runCommand "conarlint-golden-reference.json" {} ''
+        cp -r ${fixtures} goldens
+        ${conarlint}/bin/conarlint . > $out
       '';
     in {
       packages.${system} = {
         default = conarlint;
-        inherit reference;
+        inherit reference engineRules;
         check-roadmap = pkgs.writeShellApplication {
           name = "check-roadmap";
           runtimeInputs = [ pkgs.gitMinimal pkgs.nix pkgs.jq pkgs.python3 ];
@@ -77,7 +90,10 @@
       };
       checks.${system} = {
         roadmap = pkgs.runCommand "conarlint-registry-check" {
-          nativeBuildInputs = [ pkgs.jq (pkgs.python3.withPackages (ps: [ ps.jsonschema ])) ];
+          nativeBuildInputs = [ conarlint pkgs.jq (pkgs.python3.withPackages (ps: [ ps.jsonschema ])) ];
+          CONARLINT_BIN = "${conarlint}/bin/conarlint";
+          CONARLINT_ENGINE_RULES = engineRules;
+          CONARLINT_REFERENCE = reference;
         } ''
           set -o pipefail
           cd ${./.}
@@ -92,7 +108,7 @@
           touch $out
         '';
         oracle = pkgs.runCommand "sonar-golden-oracle" {} ''
-          diff -u ${./goldens/expected.json} ${reference}
+          diff -u ${./goldens/all.json} ${reference}
           touch $out
         '';
       };

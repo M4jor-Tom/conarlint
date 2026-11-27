@@ -1,8 +1,7 @@
 name = "Conarlint"
 description = "Local repository scanner with JSON findings for Python, JavaScript and TypeScript. No Sonar account, server or project build is required."
 platform = "x86_64-linux with Nix flakes enabled"
-pythonEngine = "https://github.com/openhoo/hoonarqube/releases/tag/v0.11.1"
-jsEngine = "Oxlint (JavaScript and TypeScript brace rule)"
+engineRegistry = "src/main.rs (ENGINES). Maintainers set trust order from upstream repository stars. Only the order is registered; builds, scans and tests do not fetch or store star counts. Native Rust checks use the same dispatcher as external adapters."
 
 [scan]
 commands = ["nix run . -- /path/to/repo", "nix run . -- --rule python:S3358 /path/to/repo", "nix flake check"]
@@ -12,6 +11,9 @@ extensions = [".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts
 respect = [".gitignore", ".ignore"]
 skip = [".git", ".venv", "__pycache__", "node_modules", "file symlinks"]
 output = "Paths are relative to the scanned root. Lines start at 1. Columns, when present, are zero-based UTF-16 offsets with an exclusive end. An empty array means no findings."
+engine = "Each finding names the winning engine. A shared canonical rule at the same normalized primary location appears once, with the highest-ranked reporter's message and location. Unmapped rule IDs remain distinct. File-level issues have no line or column."
+filter = "--rule filters the merged report. A qualified ID with no matching findings returns an empty array."
+trace = "CONARLINT_TRACE=1 nix run . -- /path/to/repo prints engine completion in execution order to stderr. An applicable engine failure is a scan error, not an empty report."
 exitCodes = { successIncludingFindings = 0, usageOrScanError = 2 }
 ciGateBash = "set -o pipefail; nix run . -- . | jq -e 'length == 0'"
 
@@ -24,23 +26,27 @@ ciGateBash = "set -o pipefail; nix run . -- . | jq -e 'length == 0'"
 "typescript:S121" = "A typed for...of and a single-line if report on their unbraced bodies, with UTF-16 columns."
 
 [registry]
-rows = "docs/detections.json"
+rows = "src/catalog/rows.rs (typed Rust records in strict full-key order)"
+export = "nix run . -- --dump-detections"
+progress = "python3 tools/registry.py | jq .progress"
+credit = "Runnable counts distinct catalog keys registered by a production provider (including native ConarLint) or observed before deduplication. For Hoonarqube, which publishes catalog membership rather than an executable registry, observed findings are a conservative lower bound. Runnable rules without a passing rule-specific pair need goldens, not another implementation. Released is a subset of verified, not extra credit."
 schema = "docs/detections.schema.json"
 research = "docs/research.toml"
 annex = "docs/annex.toml"
-readRow = '''jq '.["python:S1142"]' docs/detections.json'''
+readRow = '''nix run . -- --dump-detections | jq '.["python:S1142"]' '''
 expandedView = "python3 tools/registry.py"
-requirements = "Python 3.11+ for the expanded view; jq for selection. No network or Git history required for either."
+requirements = "Python 3.11+ and the locked Nix package for the expanded view; jq for selection. The view uses cached CLI-generated engine and fixture results; no Git history is needed except for the history audit."
 layout = "Rows are keyed by the full detection ID. A row's research ID selects its conclusion (phase, confidence and rationale); {name} expands to the rule title. Fixture evidence is keyed by full ID. Edit a shared conclusion only to change all assigned rules; otherwise assign a new conclusion ID."
 defaults = "Use the repository prefix as the language code unless repoAliases maps it otherwise. The annex supplies language display names and initial work status by phase. Store explicit work status only when it differs, positive Hoonarqube membership only, and nonempty optional lists only. Snapshot rules are nonexternal. Release tags are explicit evidence, never inferred."
 statusVocabulary = '''jq '."$defs" | {sonar: .sonarStatus.oneOf, work: .workStatus.oneOf}' docs/detections.schema.json'''
-formats = "Keep types in JSON Schema, detection rows in JSON, and research, annexes and plans in TOML. The flake checks source file formats; Markdown and plain-text files are not accepted."
+formats = "Keep types in JSON Schema, detection rows in Rust and exported JSON, and research, annexes and plans in TOML. The flake checks source file formats; Markdown and plain-text files are not accepted."
 
 [selector]
 prefer = "python3 tools/registry.py | jq -c --arg preferLang rust -f docs/next-task.jq"
 strict = "python3 tools/registry.py | jq -c --arg onlyLang py --arg state backlog -f docs/next-task.jq"
 behavior = "Read-only. Defaults to ready implementation tasks. preferLang allows fallback; onlyLang restricts refinement or implementation to the named sonar.lang code (py, js, ts, rust, etc.). Upstream READY is not Conarlint ready. The selector never recommends a release."
-refinement = "needs_spec, backlog and conditional return refine. Mark a detection ready only after reviewing its behavior, reference analyzer and fixture boundaries."
+fixtures = "python3 tools/registry.py | jq -c --arg state needs_goldens -f docs/next-task.jq"
+refinement = "needs_goldens returns add_goldens. needs_spec, backlog and conditional return refine. Mark a detection ready only after reviewing its behavior, reference analyzer and fixture boundaries."
 order = ["Filter by state and strict language", "Prefer requested language", "Explicit positive integer work.priority (smaller wins)", "Phase order in schema", "Full ID"]
 outcomes = "no_match includes counts of unfinished work across all languages; exhausted means none remains in scope. Neither is an error. Implemented, released, deferred and not-planned checks are excluded."
 
@@ -49,15 +55,15 @@ current = "nix flake check"
 history = "nix run .#check-roadmap"
 registry = "The flake checks row and metadata schemas, duplicate properties, research assignments, phase gates and implemented rules against goldens. Counts and the SHA-256 of sorted IDs (one UTF-8 ID per line, final LF) are calculated on demand, not independent evidence."
 upstream = "The history audit compares every upstream rule and the catalog provenance to the pinned Git blob in the annex. Refresh that pin only when deliberately updating the catalog."
-goldens = "The CLI's supported rules must match completed (tagged) and implemented (untagged) rows and goldens/expected.json. Each needs distinct valid and invalid source files. Valid must produce no findings and invalid at least one expected finding. Planned rules need no goldens."
+goldens = "goldens/expected.json contains distinct valid and invalid fixtures for each implemented or completed catalog rule. Valid means clean for that rule, not necessarily for every engine rule. goldens/all.json separately records the entire packaged CLI report, including passthrough findings; those do not by themselves establish catalog parity."
 release = "Run from this checkout. CI must fetch release tags and history. Each refs/tags/<release> must resolve to an ancestor of HEAD, with matching binary version. Run that commit's locked Nix checks and replay its own goldens with its binary; later code cannot prove an earlier release. Missing tags fail, never fall back to a branch or fetch silently. The audit prints verified commit IDs and exits nonzero on failure. Only the history command checks Git evidence."
 
 [reference]
 fixtures = "goldens/"
 expected = "goldens/expected.json"
 python = "Sonar Python 5.33.0.48743 released check classes"
-javascript = "SonarJS 14.6.0.46571 on sandbox loopback with only S121 (ESLint curly) enabled"
+javascript = "SonarJS 14.6.0.46571 local project bridge with its released hook catalog and default parameters"
 ruleSource = "https://github.com/SonarSource/SonarJS/blob/b5adf957c1f021ed3ceb78f04be9c7b701a86945/packages/analysis/src/jsts/rules/S121/index.ts"
 inspect = '''jq . "$(nix build --no-link --print-out-paths .#reference)"'''
-comparison = "The flake compares expected findings to the released analyzers. It also runs the packaged CLI on individual rules and the combined fixture repository, rejecting extra or missing findings and mismatched paths, primary locations or messages. Inspecting a fresh reference does not update goldens."
-limits = "Fixed reporting profile, not SonarQube Server parity. --rule filters reports; the engine may evaluate other rules. Only primary locations are reported, not secondary locations or fixes. Notebooks, project quality profiles and other languages are outside this release. Matching fixtures do not guarantee identical behavior everywhere. Official analyzers are for tests only; ordinary local scans need neither a Sonar server nor Java."
+comparison = "The reference target runs the packaged conarlint on the fixtures. The checks compare it with reviewed snapshots, check the contributing engine on each finding and verify the dispatch order independently. They never invoke analyzer binaries directly. Building the reference does not rewrite expectations."
+limits = "Local Python, JS and TS only; no notebooks, external rule plugins, SonarQube Server profiles, build artifacts or whole-catalog parity guarantee. Oxlint uses bundled plugins, all warning categories and its pinned type-aware helper; type-dependent findings need resolvable types. SonarJS uses loopback; Java, Node and the bridge are provided by Nix. Only primary locations are reported."

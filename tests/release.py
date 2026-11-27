@@ -1,50 +1,61 @@
-"""Black-box checks. Usage: python3 tests/release.py /absolute/path/to/conarlint"""
+"""Black-box checks of the shipped dispatcher, never individual engine executables."""
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 
-binary = sys.argv[1]
-goldens = Path(sys.argv[2]) if len(sys.argv) > 2 else Path(__file__).resolve().parents[1] / 'goldens'
-oracle = json.loads((goldens / 'expected.json').read_text())
+binary, source = sys.argv[1], Path(sys.argv[2])
 
 
-def scan(*args):
-    return json.loads(subprocess.check_output([binary, *args]))
+def scan(repo, *args):
+    p = subprocess.run([binary, *args, repo], env={**os.environ, 'CONARLINT_TRACE': '1'},
+                       capture_output=True, text=True, check=True)
+    return json.loads(p.stdout), [s.split()[1].removesuffix(':') for s in p.stderr.splitlines() if s.startswith('completed ')]
 
 
-with tempfile.TemporaryDirectory(prefix='repo with spaces ') as tmp:
-    repo = Path(tmp)
-    assert scan(tmp) == []
-    shutil.copytree(goldens, repo / 'goldens')
-    rules = {row['rule'] for row in oracle}
-    help_text = subprocess.check_output([binary, '--help'], text=True)
-    registry, = [line.removeprefix('Rules: ').split(', ') for line in help_text.splitlines() if line.startswith('Rules: ')]
-    assert sorted(registry) == sorted(rules), f'CLI rules and golden rules differ: {sorted(set(registry) ^ rules)}'
-    assert len({r['path'] for r in oracle}) == len(oracle), 'each rule must own its golden files'
-    expected = []
-    for rule in sorted(rules):
-        rows = [row for row in oracle if row['rule'] == rule]
-        paths = [Path(r['path']) for r in rows]
-        assert len(paths) == 2 and {p.stem for p in paths} == {'valid', 'invalid'}, f'{rule}: expected valid and invalid fixtures'
-        assert len({(p.parent, p.suffix) for p in paths}) == 1, f'{rule}: expected sibling fixtures of the same language'
-        for row in rows:
-            path = Path(row['path'])
-            assert path.parts[0] == 'goldens' and '..' not in path.parts, f'{rule}: invalid fixture path: {path}'
-            fixture = goldens.joinpath(*path.parts[1:])
-            assert fixture.is_file() and fixture.resolve() == goldens.resolve().joinpath(*path.parts[1:]), f'{rule}: missing or linked fixture: {path}'
-            assert isinstance(row['issues'], list) and bool(row['issues']) == (path.stem == 'invalid'), f'{rule}: wrong expected findings: {path}'
-        findings = [dict(rule=rule, path=row['path'], **{k: v for k, v in issue.items() if k != 'secondary'})
-                    for row in rows for issue in row['issues']]
-        assert scan('--rule', rule, tmp) == findings, rule
-        expected.extend(findings)
-    (repo / '.gitignore').write_text('ignored.py\n')
-    (repo / 'ignored.py').write_text('x = 1  \n')
-    (repo / 'skip.py').symlink_to(repo / 'ignored.py')
-    assert scan(tmp) == sorted(expected, key=lambda f: f['path'])
-    for args in [['--rule', 'python:unknown', tmp], [str(repo/'missing')]]:
+with tempfile.TemporaryDirectory(prefix='scan repo with spaces ') as tmp:
+    root = Path(tmp)
+    assert scan(root) == ([], [])
+    shutil.copytree(source, root / 'goldens')
+    (root / '.gitignore').write_text('ignored.py\n')
+    (root / 'ignored.py').write_text('unseen = 1  \n')
+    (root / 'linked.py').symlink_to(root / 'ignored.py')
+    rows, engines = scan(root)
+    assert engines == ['oxlint', 'sonarjs', 'sonarpython', 'hoonarqube'], engines
+    assert {r['engine'] for r in rows} == set(engines)
+    assert rows == json.loads((source / 'all.json').read_text()), 'full CLI snapshot differs'
+    cases = json.loads((source / 'expected.json').read_text())
+    for rule in {case['rule'] for case in cases}:
+        pair = [Path(c['path']) for c in cases if c['rule'] == rule]
+        assert len(pair) == 2 and {p.stem for p in pair} == {'valid', 'invalid'}
+        assert len({(p.parent, p.suffix) for p in pair}) == 1
+        assert all(p.parts[0] == 'goldens' and '..' not in p.parts and (root / p).is_file() for p in pair)
+    for case in cases:
+        actual = [r for r in rows if (r['path'], r['rule']) == (case['path'], case['rule'])]
+        assert actual == [dict(path=case['path'], rule=case['rule'], **i) for i in case['issues']], case
+        assert bool(actual) == (Path(case['path']).stem == 'invalid'), case
+    for rule in ['javascript:S121', 'python:S1131']:
+        assert scan(root, '--rule', rule)[0] == [r for r in rows if r['rule'] == rule]
+    for path in ['invalid.js', 'valid.js']:
+        overlapping = [r for r in rows if r['path'] == 'goldens/overlap/' + path]
+        expected = path == 'invalid.js'
+        assert [r['engine'] for r in overlapping if r['rule'] == 'javascript:S121'] == (['oxlint'] if expected else [])
+        assert [r['engine'] for r in overlapping if r['rule'] == 'javascript:S1116'] == (['sonarjs'] if expected else [])
+        assert [r['engine'] for r in overlapping if r['rule'] == 'javascript:S1525'] == (['oxlint'] if expected else [])
+        assert [r['engine'] for r in overlapping if r['rule'] == 'javascript:S1451'] == ['sonarjs']
+    for args in [['--rule', 'not-qualified', tmp], [root / 'missing']]:
         p = subprocess.run([binary, *args], capture_output=True)
-        assert p.returncode == 2 and not p.stdout and p.stderr, args
-print(f'Passed: {len(rules)} CLI rules, {len(oracle)} fixtures, combined repository, empty/ignored inputs and CLI errors')
+        assert p.returncode == 2 and not p.stdout and p.stderr
+    with tempfile.TemporaryDirectory() as single:
+        sample = Path(single, 'arbitrary name.py')
+        sample.write_text('def foo():\n    return 1  \n')
+        found, engines = scan(single)
+        assert engines == ['sonarpython', 'hoonarqube']
+        assert [r['engine'] for r in found if r['rule'] == 'python:S1131'] == ['sonarpython']
+        sample.write_bytes(b'\xff')
+        failed = subprocess.run([binary, single], capture_output=True)
+        assert failed.returncode == 2 and not failed.stdout and any(e.encode() in failed.stderr for e in engines)
+print('Packaged engine order, golden findings, overlap, output filtering and input discovery passed')

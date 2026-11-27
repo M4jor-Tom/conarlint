@@ -8,14 +8,14 @@
 
 [completionGate]
 "fixtures" = "Original compliant and noncompliant code for each key, including an exemption or boundary."
-"reference" = "Generate expected results from the pinned reference analyzer with the rule and its parameters fixed."
+"reference" = "Generate candidate findings through the packaged conarlint and review the winning engine, rule, primary location and message. No test-only analyzer invocation."
 "release" = "Run the packaged CLI on isolated rules and the combined fixture repository; require no missing or extra primary findings and matching relative paths, locations and messages. Record the release only after nix flake check passes."
 "evidence" = "goldens/expected.json"
 
 [phaseGates]
-"candidate_local" = "Choose small batches based on observed repository findings and cost of verification. Try the pinned engines before writing detectors; require a pinned reference runner for each language."
+"candidate_local" = "Choose small batches based on observed repository findings and cost of verification. Try the pinned production engines before writing detectors; require CLI-run valid and invalid examples for each verified rule."
 "needs_semantics" = "Pilot one rule in one supported language. Demonstrate that the result changes correctly between two repositories with identical use sites but different bindings. Specify behavior when dependencies cannot be resolved before committing to the family."
-"needs_specialist" = "Choose one family only when both its engine and an independently runnable reference can be pinned and lawfully used. Prove it works in the Nix test environment with synthetic inputs before scheduling sibling checks."
+"needs_specialist" = "Choose one family only when its engine can be pinned and lawfully used by the packaged CLI. Prove it works on original positive and negative examples through that CLI before scheduling sibling checks."
 "not_standalone" = "Do not implement these as source-pattern rules. Revisit for a supported frontend only if its parser or build diagnostic can be reproduced and distinguished from a successful scan with zero findings."
 "defer_status" = "Keep the key for traceability. Reopen only on a request for a specific historical analyzer/profile; check for a supported replacement first."
 "needs_spec" = "Obtain a versioned definition, default parameters, and a reference case that distinguishes compliant from noncompliant input. Then reclassify; an ambiguous title is not an implementation ticket."

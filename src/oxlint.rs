@@ -1,5 +1,4 @@
-//! S121 delegates to ESLint's `curly`. Use Oxlint's Rust implementation,
-//! not the generic Hoonarqube diagnostic (which mislabels else and for-of).
+//! Normalize Oxlint byte spans and explicitly equivalent rule IDs.
 use crate::Result;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -27,12 +26,44 @@ struct Span {
     length: usize,
 }
 
-pub fn rule(path: &Path) -> Option<&'static str> {
-    match path.extension()?.to_str()? {
-        "js" | "mjs" | "cjs" | "jsx" => Some("javascript:S121"),
-        "ts" | "mts" | "cts" | "tsx" => Some("typescript:S121"),
-        _ => None,
+fn rule(path: &Path, code: Option<&str>) -> String {
+    let lang = match path.extension().and_then(|e| e.to_str()) {
+        Some("ts" | "mts" | "cts" | "tsx") => "typescript",
+        _ => "javascript",
+    };
+    match code {
+        Some("eslint(curly)") => format!("{lang}:S121"),
+        Some("eslint(no-debugger)") => format!("{lang}:S1525"),
+        Some("eslint(no-extra-semi)") => format!("{lang}:S1116"),
+        Some(key) => format!("oxlint:{key}"),
+        None => "oxlint:diagnostic".into(),
     }
+}
+
+// Resolve rule IDs through the same mapping as scan(), but only for rules the pinned binary ships.
+pub fn rules() -> Result<Vec<String>> {
+    let output = Command::new(option_env!("OXLINT_BIN").unwrap_or("oxlint"))
+        .args(["--rules", "-f", "json"])
+        .output()?;
+    if !output.status.success() {
+        return Err("could not list Oxlint rules".into());
+    }
+    #[derive(Deserialize)]
+    struct Rule {
+        scope: String,
+        value: String,
+    }
+    let mut ids = Vec::new();
+    for r in serde_json::from_slice::<Vec<Rule>>(&output.stdout)? {
+        let code = format!("{}({})", r.scope, r.value);
+        for extension in ["sample.js", "sample.ts"] {
+            let id = rule(Path::new(extension), Some(&code));
+            if !id.starts_with("oxlint:") {
+                ids.push(id);
+            }
+        }
+    }
+    Ok(ids)
 }
 
 // Oxlint spans are byte offsets. JSON locations use ECMAScript line terminators
@@ -51,7 +82,12 @@ fn line_starts(source: &str) -> Vec<usize> {
 pub fn scan(root: &Path, batch: &[String]) -> Result<Vec<Value>> {
     let output = Command::new(option_env!("OXLINT_BIN").unwrap_or("oxlint"))
         .current_dir(root)
+        .env(
+            "OXLINT_TSGOLINT_PATH",
+            option_env!("TSGOLINT_BIN").unwrap_or("tsgolint"),
+        )
         .args([
+            "--type-aware",
             "--disable-nested-config",
             "-c",
             option_env!("OXLINT_CONFIG")
@@ -76,18 +112,14 @@ pub fn scan(root: &Path, batch: &[String]) -> Result<Vec<Value>> {
     if report.number_of_files != batch.len() {
         return Err("oxlint returned an incomplete file inventory".into());
     }
-    report.diagnostics.sort_by(|a, b| {
-        a.filename.cmp(&b.filename).then_with(|| {
-            a.labels
-                .first()
-                .map(|l| l.span.offset)
-                .cmp(&b.labels.first().map(|l| l.span.offset))
-        })
-    });
+    // Only group by file here; the dispatcher orders all emitted findings.
+    report
+        .diagnostics
+        .sort_by(|a, b| a.filename.cmp(&b.filename));
     let mut rows = Vec::new();
     for group in report.diagnostics.chunk_by(|a, b| a.filename == b.filename) {
         let path = &group[0].filename;
-        if !batch.contains(path) {
+        if batch.binary_search(path).is_err() {
             return Err(format!("unexpected oxlint path: {path}").into());
         }
         let source = fs::read_to_string(root.join(path))?;
@@ -100,11 +132,10 @@ pub fn scan(root: &Path, batch: &[String]) -> Result<Vec<Value>> {
             Ok((line, text.encode_utf16().count()))
         };
         for diag in group {
-            if diag.code.as_deref() != Some("eslint(curly)") {
-                return Err(format!("{path}: {}", diag.message).into());
-            }
-            let [label] = diag.labels.as_slice() else {
-                return Err("unexpected curly diagnostic labels".into());
+            let rule = rule(Path::new(path), diag.code.as_deref());
+            let Some(label) = diag.labels.first() else {
+                rows.push(json!({"rule":rule,"path":path,"message":diag.message}));
+                continue;
             };
             let (line, col) = pos(label.span.offset)?;
             let (end_line, end_col) = pos(label
@@ -112,7 +143,7 @@ pub fn scan(root: &Path, batch: &[String]) -> Result<Vec<Value>> {
                 .offset
                 .checked_add(label.span.length)
                 .ok_or("invalid oxlint range")?)?;
-            rows.push(json!({"rule":rule(Path::new(path)), "path":path, "message":diag.message, "startLine":line, "startColumn":col, "endLine":end_line, "endColumn":end_col}));
+            rows.push(json!({"rule":rule, "path":path, "message":diag.message, "startLine":line, "startColumn":col, "endLine":end_line, "endColumn":end_col}));
         }
     }
     Ok(rows)

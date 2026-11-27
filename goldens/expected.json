@@ -9,20 +9,12 @@
     "path": "goldens/S3358/invalid.py",
     "issues": [
       {
-        "message": "Extract this nested conditional expression into an independent statement.",
-        "startLine": 2,
-        "startColumn": 24,
-        "endLine": 2,
         "endColumn": 44,
-        "secondary": [
-          {
-            "message": "Parent conditional expression.",
-            "startLine": 2,
-            "startColumn": 46,
-            "endLine": 2,
-            "endColumn": 48
-          }
-        ]
+        "endLine": 2,
+        "engine": "sonarpython",
+        "message": "Extract this nested conditional expression into an independent statement.",
+        "startColumn": 24,
+        "startLine": 2
       }
     ]
   },
@@ -36,8 +28,9 @@
     "path": "goldens/S1131/invalid.py",
     "issues": [
       {
-        "message": "Remove the useless trailing whitespaces at the end of this line.",
-        "line": 2
+        "engine": "sonarpython",
+        "line": 2,
+        "message": "Remove the useless trailing whitespaces at the end of this line."
       }
     ]
   },
@@ -51,8 +44,9 @@
     "path": "goldens/OneStatementPerLine/invalid.py",
     "issues": [
       {
-        "message": "At most one statement is allowed per line, but 3 statements were found on this line.",
-        "line": 2
+        "engine": "sonarpython",
+        "line": 2,
+        "message": "At most one statement is allowed per line, but 3 statements were found on this line."
       }
     ]
   },
@@ -66,78 +60,20 @@
     "path": "goldens/S1142/invalid.py",
     "issues": [
       {
-        "message": "This function has 4 returns or yields, which is more than the 3 allowed.",
-        "startLine": 1,
-        "startColumn": 4,
-        "endLine": 1,
         "endColumn": 8,
-        "secondary": [
-          {
-            "message": "\"return\" statement.",
-            "startLine": 3,
-            "startColumn": 8,
-            "endLine": 3,
-            "endColumn": 20
-          },
-          {
-            "message": "\"return\" statement.",
-            "startLine": 5,
-            "startColumn": 8,
-            "endLine": 5,
-            "endColumn": 21
-          },
-          {
-            "message": "\"return\" statement.",
-            "startLine": 7,
-            "startColumn": 8,
-            "endLine": 7,
-            "endColumn": 21
-          },
-          {
-            "message": "\"return\" statement.",
-            "startLine": 8,
-            "startColumn": 4,
-            "endLine": 8,
-            "endColumn": 19
-          }
-        ]
+        "endLine": 1,
+        "engine": "sonarpython",
+        "message": "This function has 4 returns or yields, which is more than the 3 allowed.",
+        "startColumn": 4,
+        "startLine": 1
       },
       {
-        "message": "This function has 4 returns or yields, which is more than the 3 allowed.",
-        "startLine": 11,
-        "startColumn": 4,
-        "endLine": 11,
         "endColumn": 10,
-        "secondary": [
-          {
-            "message": "\"return\" statement.",
-            "startLine": 12,
-            "startColumn": 4,
-            "endLine": 12,
-            "endColumn": 11
-          },
-          {
-            "message": "\"return\" statement.",
-            "startLine": 13,
-            "startColumn": 4,
-            "endLine": 13,
-            "endColumn": 11
-          },
-          {
-            "message": "\"return\" statement.",
-            "startLine": 14,
-            "startColumn": 4,
-            "endLine": 14,
-            "endColumn": 11
-          },
-          {
-            "message": "\"return\" statement.",
-            "startLine": 15,
-            "startColumn": 4,
-            "endLine": 15,
-            "endColumn": 11
-          }
-        ]
+        "endLine": 11,
+        "engine": "sonarpython",
+        "message": "This function has 4 returns or yields, which is more than the 3 allowed.",
+        "startColumn": 4,
+        "startLine": 11
       }
     ]
   },
@@ -151,32 +87,36 @@
     "path": "goldens/javascript/S121/invalid.js",
     "issues": [
       {
+        "endColumn": 18,
+        "endLine": 6,
+        "engine": "oxlint",
         "message": "Expected { after 'if' condition.",
-        "startLine": 3,
         "startColumn": 4,
-        "endLine": 6,
-        "endColumn": 18
+        "startLine": 3
       },
       {
-        "message": "Expected { after 'if' condition.",
-        "startLine": 4,
-        "startColumn": 6,
+        "endColumn": 21,
         "endLine": 4,
-        "endColumn": 21
-      },
-      {
-        "message": "Expected { after 'else'.",
-        "startLine": 6,
+        "engine": "oxlint",
+        "message": "Expected { after 'if' condition.",
         "startColumn": 6,
-        "endLine": 6,
-        "endColumn": 18
+        "startLine": 4
       },
       {
-        "message": "Expected { after 'while' condition.",
-        "startLine": 7,
-        "startColumn": 22,
+        "endColumn": 18,
+        "endLine": 6,
+        "engine": "oxlint",
+        "message": "Expected { after 'else'.",
+        "startColumn": 6,
+        "startLine": 6
+      },
+      {
+        "endColumn": 23,
         "endLine": 7,
-        "endColumn": 23
+        "engine": "oxlint",
+        "message": "Expected { after 'while' condition.",
+        "startColumn": 22,
+        "startLine": 7
       }
     ]
   },
@@ -190,18 +130,20 @@
     "path": "goldens/typescript/S121/invalid.ts",
     "issues": [
       {
-        "message": "Expected { after 'for-of'.",
-        "startLine": 4,
-        "startColumn": 4,
+        "endColumn": 19,
         "endLine": 4,
-        "endColumn": 19
+        "engine": "oxlint",
+        "message": "Expected { after 'for-of'.",
+        "startColumn": 4,
+        "startLine": 4
       },
       {
-        "message": "Expected { after 'if' condition.",
-        "startLine": 5,
-        "startColumn": 21,
+        "endColumn": 29,
         "endLine": 5,
-        "endColumn": 29
+        "engine": "oxlint",
+        "message": "Expected { after 'if' condition.",
+        "startColumn": 21,
+        "startLine": 5
       }
     ]
   }

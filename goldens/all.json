@@ -1,0 +1,1106 @@
+[
+  {
+    "engine": "sonarpython",
+    "line": 2,
+    "message": "At most one statement is allowed per line, but 3 statements were found on this line.",
+    "path": "goldens/OneStatementPerLine/invalid.py",
+    "rule": "python:OneStatementPerLine"
+  },
+  {
+    "engine": "sonarpython",
+    "message": "Add a docstring to this module.",
+    "path": "goldens/OneStatementPerLine/invalid.py",
+    "rule": "python:S1720"
+  },
+  {
+    "endColumn": 11,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a docstring to this function.",
+    "path": "goldens/OneStatementPerLine/invalid.py",
+    "rule": "python:S1720",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 9,
+    "endLine": 2,
+    "engine": "sonarpython",
+    "message": "rinse is not defined. Change its name or define it before using it",
+    "path": "goldens/OneStatementPerLine/invalid.py",
+    "rule": "python:S5953",
+    "startColumn": 4,
+    "startLine": 2
+  },
+  {
+    "endColumn": 18,
+    "endLine": 2,
+    "engine": "sonarpython",
+    "message": "drain is not defined. Change its name or define it before using it",
+    "path": "goldens/OneStatementPerLine/invalid.py",
+    "rule": "python:S5953",
+    "startColumn": 13,
+    "startLine": 2
+  },
+  {
+    "endColumn": 25,
+    "endLine": 2,
+    "engine": "sonarpython",
+    "message": "dry is not defined. Change its name or define it before using it",
+    "path": "goldens/OneStatementPerLine/invalid.py",
+    "rule": "python:S5953",
+    "startColumn": 22,
+    "startLine": 2
+  },
+  {
+    "endColumn": 11,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a return type hint to this function declaration.",
+    "path": "goldens/OneStatementPerLine/invalid.py",
+    "rule": "python:S6538",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "engine": "sonarpython",
+    "message": "Add a docstring to this module.",
+    "path": "goldens/OneStatementPerLine/valid.py",
+    "rule": "python:S1720"
+  },
+  {
+    "endColumn": 11,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a docstring to this function.",
+    "path": "goldens/OneStatementPerLine/valid.py",
+    "rule": "python:S1720",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 11,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a return type hint to this function declaration.",
+    "path": "goldens/OneStatementPerLine/valid.py",
+    "rule": "python:S6538",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "engine": "sonarpython",
+    "message": "Add a new line at the end of this file \"invalid.py\".",
+    "path": "goldens/S1131/invalid.py",
+    "rule": "python:S113"
+  },
+  {
+    "engine": "sonarpython",
+    "line": 2,
+    "message": "Remove the useless trailing whitespaces at the end of this line.",
+    "path": "goldens/S1131/invalid.py",
+    "rule": "python:S1131"
+  },
+  {
+    "engine": "sonarpython",
+    "message": "Add a docstring to this module.",
+    "path": "goldens/S1131/invalid.py",
+    "rule": "python:S1720"
+  },
+  {
+    "endColumn": 14,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a docstring to this function.",
+    "path": "goldens/S1131/invalid.py",
+    "rule": "python:S1720",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 14,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a return type hint to this function declaration.",
+    "path": "goldens/S1131/invalid.py",
+    "rule": "python:S6538",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "engine": "sonarpython",
+    "message": "Add a docstring to this module.",
+    "path": "goldens/S1131/valid.py",
+    "rule": "python:S1720"
+  },
+  {
+    "endColumn": 14,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a docstring to this function.",
+    "path": "goldens/S1131/valid.py",
+    "rule": "python:S1720",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 14,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a return type hint to this function declaration.",
+    "path": "goldens/S1131/valid.py",
+    "rule": "python:S6538",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 8,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "This function has 4 returns or yields, which is more than the 3 allowed.",
+    "path": "goldens/S1142/invalid.py",
+    "rule": "python:S1142",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 10,
+    "endLine": 11,
+    "engine": "sonarpython",
+    "message": "This function has 4 returns or yields, which is more than the 3 allowed.",
+    "path": "goldens/S1142/invalid.py",
+    "rule": "python:S1142",
+    "startColumn": 4,
+    "startLine": 11
+  },
+  {
+    "engine": "sonarpython",
+    "message": "Add a docstring to this module.",
+    "path": "goldens/S1142/invalid.py",
+    "rule": "python:S1720"
+  },
+  {
+    "endColumn": 8,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a docstring to this function.",
+    "path": "goldens/S1142/invalid.py",
+    "rule": "python:S1720",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 10,
+    "endLine": 11,
+    "engine": "sonarpython",
+    "message": "Add a docstring to this function.",
+    "path": "goldens/S1142/invalid.py",
+    "rule": "python:S1720",
+    "startColumn": 4,
+    "startLine": 11
+  },
+  {
+    "endColumn": 8,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a return type hint to this function declaration.",
+    "path": "goldens/S1142/invalid.py",
+    "rule": "python:S6538",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 10,
+    "endLine": 11,
+    "engine": "sonarpython",
+    "message": "Add a return type hint to this function declaration.",
+    "path": "goldens/S1142/invalid.py",
+    "rule": "python:S6538",
+    "startColumn": 4,
+    "startLine": 11
+  },
+  {
+    "endColumn": 14,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a type hint to this function parameter.",
+    "path": "goldens/S1142/invalid.py",
+    "rule": "python:S6540",
+    "startColumn": 9,
+    "startLine": 1
+  },
+  {
+    "engine": "sonarpython",
+    "message": "Add a docstring to this module.",
+    "path": "goldens/S1142/valid.py",
+    "rule": "python:S1720"
+  },
+  {
+    "endColumn": 8,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a docstring to this function.",
+    "path": "goldens/S1142/valid.py",
+    "rule": "python:S1720",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 13,
+    "endLine": 2,
+    "engine": "sonarpython",
+    "message": "Add a docstring to this function.",
+    "path": "goldens/S1142/valid.py",
+    "rule": "python:S1720",
+    "startColumn": 8,
+    "startLine": 2
+  },
+  {
+    "endColumn": 8,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a return type hint to this function declaration.",
+    "path": "goldens/S1142/valid.py",
+    "rule": "python:S6538",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 13,
+    "endLine": 2,
+    "engine": "sonarpython",
+    "message": "Add a return type hint to this function declaration.",
+    "path": "goldens/S1142/valid.py",
+    "rule": "python:S6538",
+    "startColumn": 8,
+    "startLine": 2
+  },
+  {
+    "endColumn": 14,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a type hint to this function parameter.",
+    "path": "goldens/S1142/valid.py",
+    "rule": "python:S6540",
+    "startColumn": 9,
+    "startLine": 1
+  },
+  {
+    "engine": "sonarpython",
+    "message": "Add a docstring to this module.",
+    "path": "goldens/S3358/invalid.py",
+    "rule": "python:S1720"
+  },
+  {
+    "endColumn": 8,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a docstring to this function.",
+    "path": "goldens/S3358/invalid.py",
+    "rule": "python:S1720",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 44,
+    "endLine": 2,
+    "engine": "sonarpython",
+    "message": "Extract this nested conditional expression into an independent statement.",
+    "path": "goldens/S3358/invalid.py",
+    "rule": "python:S3358",
+    "startColumn": 24,
+    "startLine": 2
+  },
+  {
+    "endColumn": 8,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a return type hint to this function declaration.",
+    "path": "goldens/S3358/invalid.py",
+    "rule": "python:S6538",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 14,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a type hint to this function parameter.",
+    "path": "goldens/S3358/invalid.py",
+    "rule": "python:S6540",
+    "startColumn": 9,
+    "startLine": 1
+  },
+  {
+    "endColumn": 24,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a type hint to this function parameter.",
+    "path": "goldens/S3358/invalid.py",
+    "rule": "python:S6540",
+    "startColumn": 16,
+    "startLine": 1
+  },
+  {
+    "engine": "sonarpython",
+    "message": "Add a docstring to this module.",
+    "path": "goldens/S3358/valid.py",
+    "rule": "python:S1720"
+  },
+  {
+    "endColumn": 10,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a docstring to this function.",
+    "path": "goldens/S3358/valid.py",
+    "rule": "python:S1720",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 10,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a return type hint to this function declaration.",
+    "path": "goldens/S3358/valid.py",
+    "rule": "python:S6538",
+    "startColumn": 4,
+    "startLine": 1
+  },
+  {
+    "endColumn": 17,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a type hint to this function parameter.",
+    "path": "goldens/S3358/valid.py",
+    "rule": "python:S6540",
+    "startColumn": 11,
+    "startLine": 1
+  },
+  {
+    "endColumn": 23,
+    "endLine": 1,
+    "engine": "sonarpython",
+    "message": "Add a type hint to this function parameter.",
+    "path": "goldens/S3358/valid.py",
+    "rule": "python:S6540",
+    "startColumn": 19,
+    "startLine": 1
+  },
+  {
+    "endColumn": 23,
+    "endLine": 7,
+    "engine": "hoonarqube",
+    "message": "Unnecessary semicolon.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "javascript:S1116",
+    "startColumn": 22,
+    "startLine": 7
+  },
+  {
+    "endColumn": 18,
+    "endLine": 6,
+    "engine": "oxlint",
+    "message": "Expected { after 'if' condition.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "javascript:S121",
+    "startColumn": 4,
+    "startLine": 3
+  },
+  {
+    "endColumn": 21,
+    "endLine": 4,
+    "engine": "oxlint",
+    "message": "Expected { after 'if' condition.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "javascript:S121",
+    "startColumn": 6,
+    "startLine": 4
+  },
+  {
+    "endColumn": 18,
+    "endLine": 6,
+    "engine": "oxlint",
+    "message": "Expected { after 'else'.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "javascript:S121",
+    "startColumn": 6,
+    "startLine": 6
+  },
+  {
+    "endColumn": 23,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Expected { after 'while' condition.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "javascript:S121",
+    "startColumn": 22,
+    "startLine": 7
+  },
+  {
+    "engine": "sonarjs",
+    "message": "Add or update the header of this file.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "javascript:S1451"
+  },
+  {
+    "endColumn": 1,
+    "endLine": 8,
+    "engine": "oxlint",
+    "message": "Expected a function expression.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:eslint(func-style)",
+    "startColumn": 7,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 8,
+    "engine": "oxlint",
+    "message": "Named exports are not allowed.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:import(no-named-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 8,
+    "engine": "oxlint",
+    "message": "Prefer default export on a file with single export.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:import(prefer-default-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 18,
+    "endLine": 4,
+    "engine": "oxlint",
+    "message": "Unsafe call of a(n) `any` typed value.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:typescript(no-unsafe-call)",
+    "startColumn": 6,
+    "startLine": 4
+  },
+  {
+    "endColumn": 15,
+    "endLine": 6,
+    "engine": "oxlint",
+    "message": "Unsafe call of a(n) `any` typed value.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:typescript(no-unsafe-call)",
+    "startColumn": 6,
+    "startLine": 6
+  },
+  {
+    "endColumn": 19,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Unsafe call of a(n) `any` typed value.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:typescript(no-unsafe-call)",
+    "startColumn": 9,
+    "startLine": 7
+  },
+  {
+    "endColumn": 17,
+    "endLine": 2,
+    "engine": "oxlint",
+    "message": "Unsafe member access .ready on an `any` value.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:typescript(no-unsafe-member-access)",
+    "startColumn": 12,
+    "startLine": 2
+  },
+  {
+    "endColumn": 20,
+    "endLine": 3,
+    "engine": "oxlint",
+    "message": "Unsafe member access .paused on an `any` value.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:typescript(no-unsafe-member-access)",
+    "startColumn": 14,
+    "startLine": 3
+  },
+  {
+    "endColumn": 18,
+    "endLine": 4,
+    "engine": "oxlint",
+    "message": "Unsafe member access .resume on an `any` value.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:typescript(no-unsafe-member-access)",
+    "startColumn": 12,
+    "startLine": 4
+  },
+  {
+    "endColumn": 15,
+    "endLine": 6,
+    "engine": "oxlint",
+    "message": "Unsafe member access .run on an `any` value.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:typescript(no-unsafe-member-access)",
+    "startColumn": 12,
+    "startLine": 6
+  },
+  {
+    "endColumn": 19,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Unsafe member access .next on an `any` value.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:typescript(no-unsafe-member-access)",
+    "startColumn": 15,
+    "startLine": 7
+  },
+  {
+    "endColumn": 17,
+    "endLine": 2,
+    "engine": "oxlint",
+    "message": "Unexpected any value in conditional.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:typescript(strict-boolean-expressions)",
+    "startColumn": 6,
+    "startLine": 2
+  },
+  {
+    "endColumn": 20,
+    "endLine": 3,
+    "engine": "oxlint",
+    "message": "Unexpected any value in conditional.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:typescript(strict-boolean-expressions)",
+    "startColumn": 8,
+    "startLine": 3
+  },
+  {
+    "endColumn": 21,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Unexpected any value in conditional.",
+    "path": "goldens/javascript/S121/invalid.js",
+    "rule": "oxlint:typescript(strict-boolean-expressions)",
+    "startColumn": 9,
+    "startLine": 7
+  },
+  {
+    "endColumn": 25,
+    "endLine": 7,
+    "engine": "sonarjs",
+    "message": "Empty block statement.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "javascript:S108",
+    "startColumn": 23,
+    "startLine": 7
+  },
+  {
+    "endColumn": 11,
+    "endLine": 4,
+    "engine": "sonarjs",
+    "message": "Add the missing \"else\" clause.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "javascript:S126",
+    "startColumn": 4,
+    "startLine": 4
+  },
+  {
+    "engine": "sonarjs",
+    "message": "Add or update the header of this file.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "javascript:S1451"
+  },
+  {
+    "endColumn": 1,
+    "endLine": 8,
+    "engine": "oxlint",
+    "message": "Expected a function expression.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:eslint(func-style)",
+    "startColumn": 7,
+    "startLine": 1
+  },
+  {
+    "endColumn": 25,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Unexpected empty block statements",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:eslint(no-empty)",
+    "startColumn": 23,
+    "startLine": 7
+  },
+  {
+    "endColumn": 1,
+    "endLine": 8,
+    "engine": "oxlint",
+    "message": "Named exports are not allowed.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:import(no-named-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 8,
+    "engine": "oxlint",
+    "message": "Prefer default export on a file with single export.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:import(prefer-default-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 13,
+    "endLine": 3,
+    "engine": "oxlint",
+    "message": "Unsafe call of a(n) `any` typed value.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:typescript(no-unsafe-call)",
+    "startColumn": 4,
+    "startLine": 3
+  },
+  {
+    "endColumn": 16,
+    "endLine": 5,
+    "engine": "oxlint",
+    "message": "Unsafe call of a(n) `any` typed value.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:typescript(no-unsafe-call)",
+    "startColumn": 4,
+    "startLine": 5
+  },
+  {
+    "endColumn": 19,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Unsafe call of a(n) `any` typed value.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:typescript(no-unsafe-call)",
+    "startColumn": 9,
+    "startLine": 7
+  },
+  {
+    "endColumn": 17,
+    "endLine": 2,
+    "engine": "oxlint",
+    "message": "Unsafe member access .ready on an `any` value.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:typescript(no-unsafe-member-access)",
+    "startColumn": 12,
+    "startLine": 2
+  },
+  {
+    "endColumn": 13,
+    "endLine": 3,
+    "engine": "oxlint",
+    "message": "Unsafe member access .run on an `any` value.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:typescript(no-unsafe-member-access)",
+    "startColumn": 10,
+    "startLine": 3
+  },
+  {
+    "endColumn": 25,
+    "endLine": 4,
+    "engine": "oxlint",
+    "message": "Unsafe member access .paused on an `any` value.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:typescript(no-unsafe-member-access)",
+    "startColumn": 19,
+    "startLine": 4
+  },
+  {
+    "endColumn": 16,
+    "endLine": 5,
+    "engine": "oxlint",
+    "message": "Unsafe member access .resume on an `any` value.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:typescript(no-unsafe-member-access)",
+    "startColumn": 10,
+    "startLine": 5
+  },
+  {
+    "endColumn": 19,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Unsafe member access .next on an `any` value.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:typescript(no-unsafe-member-access)",
+    "startColumn": 15,
+    "startLine": 7
+  },
+  {
+    "endColumn": 17,
+    "endLine": 2,
+    "engine": "oxlint",
+    "message": "Unexpected any value in conditional.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:typescript(strict-boolean-expressions)",
+    "startColumn": 6,
+    "startLine": 2
+  },
+  {
+    "endColumn": 25,
+    "endLine": 4,
+    "engine": "oxlint",
+    "message": "Unexpected any value in conditional.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:typescript(strict-boolean-expressions)",
+    "startColumn": 13,
+    "startLine": 4
+  },
+  {
+    "endColumn": 21,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Unexpected any value in conditional.",
+    "path": "goldens/javascript/S121/valid.js",
+    "rule": "oxlint:typescript(strict-boolean-expressions)",
+    "startColumn": 9,
+    "startLine": 7
+  },
+  {
+    "endColumn": 3,
+    "endLine": 3,
+    "engine": "sonarjs",
+    "message": "Unnecessary semicolon.",
+    "path": "goldens/overlap/invalid.js",
+    "rule": "javascript:S1116",
+    "startColumn": 2,
+    "startLine": 3
+  },
+  {
+    "endColumn": 22,
+    "endLine": 2,
+    "engine": "oxlint",
+    "message": "Expected { after 'if' condition.",
+    "path": "goldens/overlap/invalid.js",
+    "rule": "javascript:S121",
+    "startColumn": 13,
+    "startLine": 2
+  },
+  {
+    "engine": "sonarjs",
+    "message": "Add or update the header of this file.",
+    "path": "goldens/overlap/invalid.js",
+    "rule": "javascript:S1451"
+  },
+  {
+    "endColumn": 22,
+    "endLine": 2,
+    "engine": "oxlint",
+    "message": "`debugger` statement is not allowed",
+    "path": "goldens/overlap/invalid.js",
+    "rule": "javascript:S1525",
+    "startColumn": 13,
+    "startLine": 2
+  },
+  {
+    "endColumn": 1,
+    "endLine": 4,
+    "engine": "oxlint",
+    "message": "Expected a function expression.",
+    "path": "goldens/overlap/invalid.js",
+    "rule": "oxlint:eslint(func-style)",
+    "startColumn": 7,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 4,
+    "engine": "oxlint",
+    "message": "Named exports are not allowed.",
+    "path": "goldens/overlap/invalid.js",
+    "rule": "oxlint:import(no-named-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 4,
+    "engine": "oxlint",
+    "message": "Prefer default export on a file with single export.",
+    "path": "goldens/overlap/invalid.js",
+    "rule": "oxlint:import(prefer-default-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 11,
+    "endLine": 2,
+    "engine": "oxlint",
+    "message": "Unexpected any value in conditional.",
+    "path": "goldens/overlap/invalid.js",
+    "rule": "oxlint:typescript(strict-boolean-expressions)",
+    "startColumn": 6,
+    "startLine": 2
+  },
+  {
+    "engine": "sonarjs",
+    "message": "Add or update the header of this file.",
+    "path": "goldens/overlap/valid.js",
+    "rule": "javascript:S1451"
+  },
+  {
+    "endColumn": 20,
+    "endLine": 1,
+    "engine": "sonarjs",
+    "message": "function 'poll' is equivalent to `Boolean`. Use `Boolean` directly.",
+    "path": "goldens/overlap/valid.js",
+    "rule": "javascript:S7770",
+    "startColumn": 7,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 3,
+    "engine": "oxlint",
+    "message": "Expected a function expression.",
+    "path": "goldens/overlap/valid.js",
+    "rule": "oxlint:eslint(func-style)",
+    "startColumn": 7,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 3,
+    "engine": "oxlint",
+    "message": "Named exports are not allowed.",
+    "path": "goldens/overlap/valid.js",
+    "rule": "oxlint:import(no-named-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 3,
+    "engine": "oxlint",
+    "message": "Prefer default export on a file with single export.",
+    "path": "goldens/overlap/valid.js",
+    "rule": "oxlint:import(prefer-default-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 3,
+    "engine": "oxlint",
+    "message": "The function is equivalent to `Boolean`. Call `Boolean` directly.",
+    "path": "goldens/overlap/valid.js",
+    "rule": "oxlint:unicorn(prefer-native-coercion-functions)",
+    "startColumn": 7,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Expected a function expression.",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "oxlint:eslint(func-style)",
+    "startColumn": 7,
+    "startLine": 1
+  },
+  {
+    "endColumn": 19,
+    "endLine": 5,
+    "engine": "oxlint",
+    "message": "Unexpected constant truthiness on the left-hand side of a \"&&\" expression",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "oxlint:eslint(no-constant-binary-expression)",
+    "startColumn": 6,
+    "startLine": 5
+  },
+  {
+    "endColumn": 28,
+    "endLine": 5,
+    "engine": "oxlint",
+    "message": "Unary operator '++' used.",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "oxlint:eslint(no-plusplus)",
+    "startColumn": 21,
+    "startLine": 5
+  },
+  {
+    "endColumn": 1,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Named exports are not allowed.",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "oxlint:import(no-named-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Prefer default export on a file with single export.",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "oxlint:import(prefer-default-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 10,
+    "endLine": 5,
+    "engine": "oxlint",
+    "message": "Unnecessary conditional, value is always truthy.",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "oxlint:typescript(no-unnecessary-condition)",
+    "startColumn": 6,
+    "startLine": 5
+  },
+  {
+    "endColumn": 38,
+    "endLine": 1,
+    "engine": "oxlint",
+    "message": "Parameter should be a readonly type.",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "oxlint:typescript(prefer-readonly-parameter-types)",
+    "startColumn": 22,
+    "startLine": 1
+  },
+  {
+    "endColumn": 19,
+    "endLine": 4,
+    "engine": "oxlint",
+    "message": "Expected { after 'for-of'.",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "typescript:S121",
+    "startColumn": 4,
+    "startLine": 4
+  },
+  {
+    "endColumn": 29,
+    "endLine": 5,
+    "engine": "oxlint",
+    "message": "Expected { after 'if' condition.",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "typescript:S121",
+    "startColumn": 21,
+    "startLine": 5
+  },
+  {
+    "endColumn": 10,
+    "endLine": 5,
+    "engine": "sonarjs",
+    "message": "Strings must use singlequote.",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "typescript:S1441",
+    "startColumn": 6,
+    "startLine": 5
+  },
+  {
+    "engine": "sonarjs",
+    "message": "Add or update the header of this file.",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "typescript:S1451"
+  },
+  {
+    "endColumn": 10,
+    "endLine": 5,
+    "engine": "sonarjs",
+    "message": "Unexpected constant truthiness on the left-hand side of a `&&` expression.",
+    "path": "goldens/typescript/S121/invalid.ts",
+    "rule": "typescript:S6638",
+    "startColumn": 6,
+    "startLine": 5
+  },
+  {
+    "endColumn": 1,
+    "endLine": 11,
+    "engine": "oxlint",
+    "message": "Expected a function expression.",
+    "path": "goldens/typescript/S121/valid.ts",
+    "rule": "oxlint:eslint(func-style)",
+    "startColumn": 7,
+    "startLine": 1
+  },
+  {
+    "endColumn": 17,
+    "endLine": 4,
+    "engine": "oxlint",
+    "message": "No magic number: 0",
+    "path": "goldens/typescript/S121/valid.ts",
+    "rule": "oxlint:eslint(no-magic-numbers)",
+    "startColumn": 16,
+    "startLine": 4
+  },
+  {
+    "endColumn": 24,
+    "endLine": 6,
+    "engine": "oxlint",
+    "message": "No magic number: 0",
+    "path": "goldens/typescript/S121/valid.ts",
+    "rule": "oxlint:eslint(no-magic-numbers)",
+    "startColumn": 23,
+    "startLine": 6
+  },
+  {
+    "endColumn": 13,
+    "endLine": 5,
+    "engine": "oxlint",
+    "message": "Unary operator '++' used.",
+    "path": "goldens/typescript/S121/valid.ts",
+    "rule": "oxlint:eslint(no-plusplus)",
+    "startColumn": 6,
+    "startLine": 5
+  },
+  {
+    "endColumn": 13,
+    "endLine": 7,
+    "engine": "oxlint",
+    "message": "Unary operator '--' used.",
+    "path": "goldens/typescript/S121/valid.ts",
+    "rule": "oxlint:eslint(no-plusplus)",
+    "startColumn": 6,
+    "startLine": 7
+  },
+  {
+    "endColumn": 1,
+    "endLine": 11,
+    "engine": "oxlint",
+    "message": "Named exports are not allowed.",
+    "path": "goldens/typescript/S121/valid.ts",
+    "rule": "oxlint:import(no-named-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 1,
+    "endLine": 11,
+    "engine": "oxlint",
+    "message": "Prefer default export on a file with single export.",
+    "path": "goldens/typescript/S121/valid.ts",
+    "rule": "oxlint:import(prefer-default-export)",
+    "startColumn": 0,
+    "startLine": 1
+  },
+  {
+    "endColumn": 38,
+    "endLine": 1,
+    "engine": "oxlint",
+    "message": "Parameter should be a readonly type.",
+    "path": "goldens/typescript/S121/valid.ts",
+    "rule": "oxlint:typescript(prefer-readonly-parameter-types)",
+    "startColumn": 22,
+    "startLine": 1
+  },
+  {
+    "endColumn": 13,
+    "endLine": 6,
+    "engine": "sonarjs",
+    "message": "Add the missing \"else\" clause.",
+    "path": "goldens/typescript/S121/valid.ts",
+    "rule": "typescript:S126",
+    "startColumn": 6,
+    "startLine": 6
+  },
+  {
+    "engine": "sonarjs",
+    "message": "Add or update the header of this file.",
+    "path": "goldens/typescript/S121/valid.ts",
+    "rule": "typescript:S1451"
+  }
+]
