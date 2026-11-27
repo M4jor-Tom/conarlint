@@ -9,12 +9,18 @@ def row(lang, status='ready', phase='local', **work):
                 work=dict(status=status, **work))
 
 
-def run(rows, **args):
+def picks(rows, **args):
     command = ['jq', '-ce']
     for key, value in args.items():
-        command.extend(['--arg', key, value])
-    return json.loads(subprocess.check_output(command + ['-f', sys.argv[1]], text=True,
-        input=json.dumps(dict(phases=[{'id': 'local'}, {'id': 'semantic'}], detections=rows))))
+        command.extend(['--argjson', key, json.dumps(value)])
+    output = subprocess.check_output(command + ['-f', sys.argv[1]], text=True,
+        input=json.dumps(dict(phases=[{'id': 'local'}, {'id': 'semantic'}], detections=rows)))
+    return [json.loads(line) for line in output.splitlines()]
+
+
+def run(rows, **args):
+    only, = picks(rows, **args)
+    return only
 
 
 rows = {'z:b': row('ts'), 'z:a': row('ts'), 'a:c': row('ts', phase='semantic'),
@@ -36,4 +42,6 @@ assert run({str(i): row('py', s) for i, s in enumerate(['completed','implemented
 fixture = {'python:S1': row('py', status='needs_goldens')}
 assert run(fixture)['result'] == 'no_match'
 assert run(fixture, state='needs_goldens')['action'] == 'add_goldens'
+assert [p['id'] for p in picks(rows, state='ready', count=3)] == ['z:q', 'z:p', 'z:a']
+assert [p['id'] for p in picks(rows, state='all', count=2)] == ['z:q', 'z:p', 'a:r']
 print('Selector: deterministic ranking, soft/strict language, refinement and empty outcomes passed')

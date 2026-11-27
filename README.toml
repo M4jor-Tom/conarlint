@@ -39,12 +39,14 @@ requirements = "Python 3.11+ and the locked Nix package for the expanded view; j
 layout = "Rows are keyed by the full detection ID. A row's research ID selects its conclusion (phase, confidence and rationale); {name} expands to the rule title. Fixture evidence is keyed by full ID. Edit a shared conclusion only to change all assigned rules; otherwise assign a new conclusion ID."
 defaults = "Use the repository prefix as the language code unless repoAliases maps it otherwise. The annex supplies language display names and initial work status by phase. Store explicit work status only when it differs, positive Hoonarqube membership only, and nonempty optional lists only. Snapshot rules are nonexternal. Release tags are explicit evidence, never inferred."
 statusVocabulary = '''jq '."$defs" | {sonar: .sonarStatus.oneOf, work: .workStatus.oneOf}' docs/detections.schema.json'''
-formats = "Keep types in JSON Schema, detection rows in Rust and exported JSON, and research, annexes and plans in TOML. The flake checks source file formats; Markdown and plain-text files are not accepted."
+formats = "Keep types in JSON Schema, detection rows in Rust and exported JSON, and research, annexes and plans in TOML. The flake checks source file formats; AGENTS.md is the sole Markdown exception; plain-text files are not accepted."
 
 [selector]
+devshell = "nix develop -c next-task"
+options = "Inside the devshell, use next-task [--state STATE] [--count N] for up to N picks per nonempty state (default: one)."
 prefer = "python3 tools/registry.py | jq -c --arg preferLang rust -f docs/next-task.jq"
 strict = "python3 tools/registry.py | jq -c --arg onlyLang py --arg state backlog -f docs/next-task.jq"
-behavior = "Read-only. Defaults to ready implementation tasks. preferLang allows fallback; onlyLang restricts refinement or implementation to the named sonar.lang code (py, js, ts, rust, etc.). Upstream READY is not Conarlint ready. The selector never recommends a release."
+behavior = "Read-only. The raw jq selector defaults to ready implementation tasks. preferLang allows fallback; onlyLang restricts refinement or implementation to the named sonar.lang code (py, js, ts, rust, etc.). Upstream READY is not Conarlint ready. The selector never recommends a release."
 fixtures = "python3 tools/registry.py | jq -c --arg state needs_goldens -f docs/next-task.jq"
 refinement = "needs_goldens returns add_goldens. needs_spec, backlog and conditional return refine. Mark a detection ready only after reviewing its behavior, reference analyzer and fixture boundaries."
 order = ["Filter by state and strict language", "Prefer requested language", "Explicit positive integer work.priority (smaller wins)", "Phase order in schema", "Full ID"]

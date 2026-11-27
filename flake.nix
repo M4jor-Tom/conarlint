@@ -78,7 +78,13 @@
         cp -r ${fixtures} goldens
         ${conarlint}/bin/conarlint . > $out
       '';
+      nextTask = pkgs.writeShellApplication {
+        name = "next-task";
+        runtimeInputs = [ pkgs.jq pkgs.nix ];
+        text = ''exec ${pkgs.python3}/bin/python3 -B tools/next-task.py "$@"'';
+      };
     in {
+      devShells.${system}.default = pkgs.mkShellNoCC { packages = [ nextTask ]; };
       packages.${system} = {
         default = conarlint;
         inherit reference engineRules;
@@ -90,7 +96,7 @@
       };
       checks.${system} = {
         roadmap = pkgs.runCommand "conarlint-registry-check" {
-          nativeBuildInputs = [ conarlint pkgs.jq (pkgs.python3.withPackages (ps: [ ps.jsonschema ])) ];
+          nativeBuildInputs = [ nextTask conarlint pkgs.jq (pkgs.python3.withPackages (ps: [ ps.jsonschema ])) ];
           CONARLINT_BIN = "${conarlint}/bin/conarlint";
           CONARLINT_ENGINE_RULES = engineRules;
           CONARLINT_REFERENCE = reference;
@@ -100,6 +106,7 @@
           python -B -m tests.registry
           python tests/next-task.py docs/next-task.jq
           python tools/registry.py | jq -ef docs/next-task.jq >/dev/null
+          next-task --state needs_goldens --count 2 | awk 'NR == 1 && !/^STATE +RULE +NEXT ACTION$/ {exit 1} NR > 1 && $1 != "needs_goldens" {exit 1} END {if (NR != 3) exit 1}'
           python tests/formats.py .
           touch $out
         '';
