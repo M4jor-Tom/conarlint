@@ -6,11 +6,12 @@ nix flake check --no-update-lock-file .
 root_uri=$(python3 -c 'from pathlib import Path; print("git+" + Path.cwd().as_uri())')
 view=$(mktemp)
 trap 'rm -f "$view"' EXIT
-# Compare real bytes, not parsed JSON or a hash derived from the Rust rows.
+# Preserve the pinned one-row-per-line export bytes except for the retired membership field.
 export CONARLINT_BIN
 CONARLINT_BIN=$(nix build --no-link --print-out-paths .)/bin/conarlint
 "$CONARLINT_BIN" --dump-detections > "$view"
-git cat-file blob fe7e01579399ac49195f813c179a0b7c3bdd41fb | cmp - "$view"
+git cat-file blob fe7e01579399ac49195f813c179a0b7c3bdd41fb |
+  jq -Rr 'sub(", \"inHoonarqubeCatalog\": true"; "")' | cmp - "$view"
 python3 tools/registry.py > "$view"
 blob=$(jq -er '.catalog.gitBlob' "$view")
 git cat-file blob "$blob" | jq -e --slurpfile view "$view" '

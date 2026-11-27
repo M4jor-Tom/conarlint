@@ -83,7 +83,6 @@ def expand(rows, schema, research, annex, providers, verified):
                      isTemplate=False, sysTags=[], securityStandards=[], requiredEntitlements=[]) | row['sonar']
         assessment = research['conclusions'][row['research']].copy()
         assessment['rationale'] = assessment['rationale'].replace('{name}', sonar['name'])
-        assessment['inHoonarqubeCatalog'] = row.get('inHoonarqubeCatalog', False)
         if key in research['fixtures']:
             assessment['fixture'] = research['fixtures'][key]
         work = {'status': annex['initialStatus'][assessment['phase']]} | row.get('work', {})

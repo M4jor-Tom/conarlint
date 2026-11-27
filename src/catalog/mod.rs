@@ -1,4 +1,4 @@
-//! The maintained detection catalog. Declaration order is the lossless export order.
+//! The maintained detection catalog. Declaration order determines the export order.
 use serde::Serialize;
 use serde_json::ser::{Formatter, Serializer};
 use std::io::{self, Write};
@@ -41,12 +41,9 @@ struct Work {
     pilot: Option<Text>,
 }
 #[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
 struct Detection {
     sonar: Sonar,
     research: Text,
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    in_hoonarqube_catalog: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     work: Option<Work>,
 }

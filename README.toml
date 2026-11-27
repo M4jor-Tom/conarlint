@@ -11,7 +11,7 @@ extensions = [".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts
 respect = [".gitignore", ".ignore"]
 skip = [".git", ".venv", "__pycache__", "node_modules", "file symlinks"]
 output = "Paths are relative to the scanned root. Lines start at 1. Columns, when present, are zero-based UTF-16 offsets with an exclusive end. An empty array means no findings."
-engine = "Each finding names the winning engine. A shared canonical rule at the same normalized primary location appears once, with the highest-ranked reporter's message and location. Unmapped rule IDs remain distinct. File-level issues have no line or column."
+engine = "Each engine scans the files whose extensions it supports. Each finding names the winning engine. A shared canonical rule at the same normalized primary location appears once, with the highest-ranked reporter's message and location. Unmapped rule IDs remain distinct. File-level issues have no line or column."
 filter = "--rule filters the merged report. A qualified ID with no matching findings returns an empty array."
 trace = "CONARLINT_TRACE=1 nix run . -- /path/to/repo prints engine completion in execution order to stderr. An applicable engine failure is a scan error, not an empty report."
 exitCodes = { successIncludingFindings = 0, usageOrScanError = 2 }
@@ -29,7 +29,7 @@ ciGateBash = "set -o pipefail; nix run . -- . | jq -e 'length == 0'"
 rows = "src/catalog/rows.rs (typed Rust records in strict full-key order)"
 export = "nix run . -- --dump-detections"
 progress = "python3 tools/registry.py | jq .progress"
-credit = "Runnable counts distinct catalog keys registered by a production provider (including native ConarLint) or observed before deduplication. For Hoonarqube, which publishes catalog membership rather than an executable registry, observed findings are a conservative lower bound. Runnable rules without a passing rule-specific pair need goldens, not another implementation. Released is a subset of verified, not extra credit."
+credit = "Runnable counts distinct catalog keys registered by a production provider (including native ConarLint) or observed before deduplication. Hoonarqube has no executable rule registry, so only observed findings count toward its coverage. Runnable rules without a passing rule-specific pair need goldens, not another implementation. Released is a subset of verified, not extra credit."
 schema = "docs/detections.schema.json"
 research = "docs/research.toml"
 annex = "docs/annex.toml"
@@ -37,7 +37,7 @@ readRow = '''nix run . -- --dump-detections | jq '.["python:S1142"]' '''
 expandedView = "python3 tools/registry.py"
 requirements = "Python 3.11+ and the locked Nix package for the expanded view; jq for selection. The view uses cached CLI-generated engine and fixture results; no Git history is needed except for the history audit."
 layout = "Rows are keyed by the full detection ID. A row's research ID selects its conclusion (phase, confidence and rationale); {name} expands to the rule title. Fixture evidence is keyed by full ID. Edit a shared conclusion only to change all assigned rules; otherwise assign a new conclusion ID."
-defaults = "Use the repository prefix as the language code unless repoAliases maps it otherwise. The annex supplies language display names and initial work status by phase. Store explicit work status only when it differs, positive Hoonarqube membership only, and nonempty optional lists only. Snapshot rules are nonexternal. Release tags are explicit evidence, never inferred."
+defaults = "Use the repository prefix as the language code unless repoAliases maps it otherwise. The annex supplies language display names and initial work status by phase. Store explicit work status only when it differs, and omit empty optional lists. Snapshot rules are nonexternal. Release tags are explicit evidence, never inferred."
 statusVocabulary = '''jq '."$defs" | {sonar: .sonarStatus.oneOf, work: .workStatus.oneOf}' docs/detections.schema.json'''
 formats = "Keep types in JSON Schema, detection rows in Rust and exported JSON, and research, annexes and plans in TOML. The flake checks source file formats; AGENTS.md is the sole Markdown exception; plain-text files are not accepted."
 
@@ -56,7 +56,7 @@ outcomes = "no_match includes counts of unfinished work across all languages; ex
 current = "nix flake check"
 history = "nix run .#check-roadmap"
 registry = "The flake checks row and metadata schemas, duplicate properties, research assignments, phase gates and implemented rules against goldens. Counts and the SHA-256 of sorted IDs (one UTF-8 ID per line, final LF) are calculated on demand, not independent evidence."
-upstream = "The history audit compares every upstream rule and the catalog provenance to the pinned Git blob in the annex. Refresh that pin only when deliberately updating the catalog."
+upstream = "The history audit checks the exported bytes against the pinned detection rows with only the obsolete Hoonarqube membership field removed. It also compares every upstream rule and the catalog provenance to the pinned Git blob in the annex. Refresh that pin only when deliberately updating the catalog."
 goldens = "goldens/expected.json contains distinct valid and invalid fixtures for each implemented or completed catalog rule. Valid means clean for that rule, not necessarily for every engine rule. goldens/all.json separately records the entire packaged CLI report, including passthrough findings; those do not by themselves establish catalog parity."
 release = "Run from this checkout. CI must fetch release tags and history. Each refs/tags/<release> must resolve to an ancestor of HEAD, with matching binary version. Run that commit's locked Nix checks and replay its own goldens with its binary; later code cannot prove an earlier release. Missing tags fail, never fall back to a branch or fetch silently. The audit prints verified commit IDs and exits nonzero on failure. Only the history command checks Git evidence."
 

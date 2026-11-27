@@ -1,7 +1,5 @@
 [method]
 "method" = "Preliminary triage by language and rule family from catalog metadata. Each row has one estimated primary requirement; confidence concerns classification, not feasibility of exact parity. Only rows with fixture URLs were checked against pinned upstream rule fixtures. No analyzer was run."
-"hoonarqubeCatalogSource" = "https://github.com/openhoo/hoonarqube/tree/7c35f614b1227fabad0de02090d5fe8090e1d588/catalog/rules"
-"hoonarqubeCatalogMeaning" = "Exact key match in the eight catalog/rules/*.json files, not proof of implementation, profile activation or parity."
 
 [fixtures]
 "csharpsquid:S108" = "https://github.com/SonarSource/sonar-dotnet/blob/3b4dc384afab696075df3436e6d616fe088f40ee/analyzers/tests/SonarAnalyzer.Test/TestCases/EmptyNestedBlock.cs"

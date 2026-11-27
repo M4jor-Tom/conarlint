@@ -47,7 +47,7 @@
       "type":"object", "additionalProperties":false, "required":["sonar","research"],
       "properties": {
         "sonar":{"$ref":"#/$defs/sonar"}, "research":{"$ref":"#/$defs/researchId"},
-        "inHoonarqubeCatalog":{"const":true}, "work":{"$ref":"#/$defs/work"}
+        "work":{"$ref":"#/$defs/work"}
       }
     },
     "sonar": {
@@ -73,7 +73,7 @@
     "research": {
       "type":"object", "additionalProperties":false, "required":["method","fixtures","conclusions"],
       "properties": {
-        "method":{"$ref":"#/$defs/textMap", "required":["method","hoonarqubeCatalogSource","hoonarqubeCatalogMeaning"]},
+        "method":{"$ref":"#/$defs/textMap", "required":["method"]},
         "fixtures":{"type":"object", "propertyNames":{"$ref":"#/$defs/id"}, "additionalProperties":{"type":"string","pattern":"^https://github.com/SonarSource/"}},
         "conclusions":{"type":"object", "propertyNames":{"$ref":"#/$defs/researchId"}, "additionalProperties":{"$ref":"#/$defs/conclusion"}}
       }
