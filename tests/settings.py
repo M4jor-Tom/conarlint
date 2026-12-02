@@ -27,6 +27,21 @@ with TemporaryDirectory() as tmp:
         assert b'conarlint.toml' in result.stderr and context in result.stderr, result
         assert b'github.com' not in result.stderr and b'completed ' not in result.stderr, result
 
+    # The same violation must still report outside the ignored paths. A broken JS file
+    # also proves excluded inputs never reach an engine (not just filtered output).
+    (root / 'generated').mkdir()
+    (root / 'generated/broken.js').write_text('if (')
+    samples = ['generated/example.py', 'nested/invalid.py', 'nested/example.py']
+    for path in samples:
+        (root / path).write_text('x = 1  \n')
+    config.write_text('[[ignore]]\npath = "./generated/**"\n[[ignore]]\npath = "nested/invalid.*"\n')
+    result = run(root)
+    assert result.returncode == 0, result
+    assert [(r['path'], r['rule']) for r in json.loads(result.stdout)] == [('nested/example.py', 'python:S1131')]
+    for path in [*samples, 'generated/broken.js']:
+        (root / path).unlink()
+    config.unlink()
+
     for text in [None, '', '[settings]\nmaxFileBytes = 1048576']:
         if text is not None:
             config.write_text(text)
@@ -36,7 +51,11 @@ with TemporaryDirectory() as tmp:
     for text, context in [('[settings', b'line'), ('[settings]\nmaxFileLines=1\nmaxFileLines=2', b'maxFileLines'),
                           ('[settings.languages.python]\n' * 2, b'python'), ('[settings.languages.ruby]', b'ruby'),
                           ('[settings]\nmaxFileLines="2"', b'maxFileLines'),
-                          ('[settings]\nmaxFileLines=2147483648', b'maxFileLines')]:
+                          ('[settings]\nmaxFileLines=2147483648', b'maxFileLines'),
+                          ('[ignore]\npath="x"', b'ignore'), ('ignore=[["x"]]', b'ignore'), ('[[ignore]]', b'path'),
+                          ('[[ignore]]\npath=2', b'path'), ('[[ignore]]\npath=""', b'path'),
+                          ('[[ignore]]\npath="[abc"', b'[abc'), ('[[ignore]]\npath="../x"', b'path'),
+                          ('[[ignore]]\npath="/x"', b'path'), ('[[ignore]]\npath="x"\nother=1', b'other')]:
         config.write_text(text)
         invalid(run(root), context)
 
@@ -112,5 +131,6 @@ with TemporaryDirectory() as tmp:
     moved = findings()
     assert [r for r in moved if r['rule'] != 'typescript:S3776'] == [r for r in rows if r['rule'] != 'typescript:S3776']
     assert [r['message'] for r in moved if r['rule'] == 'typescript:S3776'] == [
-        f'Refactor this function to reduce its Cognitive Complexity from {score} to the 19 allowed.' for score in [20, 21]]
+        f'Refactor this function to reduce its Cognitive Complexity from {score} to the 19 allowed.'
+        for score in [20, 21]]
 print('Packaged settings reference, preflight, defaults and mixed 18/19/20/21 boundary passed')

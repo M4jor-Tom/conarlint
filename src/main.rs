@@ -144,7 +144,9 @@ fn dispatch(root: &Path, mut receive: impl FnMut(&Engine, Vec<Value>)) -> Result
     }
     let config = settings::Config::load(root)?;
     let mut inputs: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    let config_error = |err| format!("{}: {err}", root.join(settings::FILE_NAME).display());
     let walker = WalkBuilder::new(root)
+        .overrides(config.path_overrides(root).map_err(config_error)?)
         .hidden(false)
         .parents(false)
         .git_global(false)
@@ -182,7 +184,7 @@ fn dispatch(root: &Path, mut receive: impl FnMut(&Engine, Vec<Value>)) -> Result
         .collect();
     let resolved = config
         .resolve(&inputs.keys().copied().collect(), &supported)
-        .map_err(|err| format!("{}: {err}", root.join(settings::FILE_NAME).display()))?;
+        .map_err(config_error)?;
     for paths in inputs.values_mut() {
         paths.sort();
     }

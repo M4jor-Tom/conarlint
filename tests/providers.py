@@ -32,8 +32,9 @@ with TemporaryDirectory() as tmp:
     for line, prefix in enumerate(['', '/*' + ' banner ' * 155 + '*/\n'], start=1):
         index.write_text(prefix + script)
         rows = scan('--rule', 'javascript:S3776')
+        message = 'Refactor this function to reduce its Cognitive Complexity from 2 to the 1 allowed.'
         assert [(r['path'], r['engine'], r['startLine'], r['message']) for r in rows] == [
-            ('index.js', 'sonarjs', line, 'Refactor this function to reduce its Cognitive Complexity from 2 to the 1 allowed.')], rows
+            ('index.js', 'sonarjs', line, message)], rows
     index.unlink()
     config.unlink()
 

@@ -1,0 +1,3 @@
+# The golden tests scan these deliberately faulty files separately.
+[[ignore]]
+path = "./goldens/**/invalid.*"

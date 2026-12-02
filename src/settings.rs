@@ -1,3 +1,4 @@
+use ignore::overrides::{Override, OverrideBuilder};
 use std::{
     collections::{BTreeMap, BTreeSet},
     fs, io,
@@ -125,6 +126,7 @@ pub type Resolved = BTreeMap<&'static str, Values>;
 
 #[derive(Default, Debug)]
 pub struct Config {
+    ignore: Vec<String>,
     project: Values,
     languages: BTreeMap<String, Values>,
 }
@@ -178,11 +180,23 @@ impl Config {
     fn parse(text: &str) -> Result<Self, String> {
         let doc = text.parse::<toml::Table>().map_err(|e| e.to_string())?;
         let mut cfg = Self::default();
-        for (scope, value) in &doc {
+        for (scope, value) in doc {
+            if scope == "ignore" {
+                let entries: Vec<BTreeMap<String, String>> =
+                    value.try_into().map_err(|e| format!("ignore.path: {e}"))?;
+                for mut entry in entries {
+                    cfg.ignore
+                        .push(entry.remove("path").ok_or("missing ignore.path")?);
+                    if let Some(key) = entry.keys().next() {
+                        return Err(format!("unexpected key ignore.{key}"));
+                    }
+                }
+                continue;
+            }
             if scope != "settings" {
                 return Err(format!("unexpected key {scope}"));
             }
-            for (key, value) in table(scope, value)? {
+            for (key, value) in table(&scope, &value)? {
                 if key != "languages" {
                     let (key, n) = setting(key, value)?;
                     cfg.project.insert(key, n);
@@ -201,6 +215,24 @@ impl Config {
             }
         }
         Ok(cfg)
+    }
+
+    pub fn path_overrides(&self, root: &Path) -> Result<Override, String> {
+        let mut builder = OverrideBuilder::new(root);
+        for pattern in &self.ignore {
+            let path = pattern.strip_prefix("./").unwrap_or(pattern);
+            if path.trim().is_empty() || path.starts_with('/') || path.split('/').any(|p| p == "..")
+            {
+                return Err(format!(
+                    "ignore.path must be a nonempty root-relative glob: {pattern:?}"
+                ));
+            }
+            // Overrides use ! for exclusion and / for anchoring even a bare filename.
+            builder
+                .add(&format!("!/{path}"))
+                .map_err(|e| format!("ignore.path: {e}"))?;
+        }
+        builder.build().map_err(|e| format!("ignore.path: {e}"))
     }
 
     pub fn resolve(

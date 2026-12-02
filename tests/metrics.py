@@ -14,7 +14,8 @@ with TemporaryDirectory() as tmp:
     def scan(expected_engines, *args):
         p = subprocess.run([binary, *args, root], check=True, capture_output=True, text=True,
                            env={**os.environ, 'CONARLINT_TRACE': '1'})
-        assert [s.split()[1][:-1] for s in p.stderr.splitlines() if s.startswith('completed ')] == expected_engines, p.stderr
+        completed = [s.split()[1][:-1] for s in p.stderr.splitlines() if s.startswith('completed ')]
+        assert completed == expected_engines, p.stderr
         return json.loads(p.stdout)
 
     assert scan([]) == []

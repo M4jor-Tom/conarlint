@@ -48,7 +48,8 @@ def verified_keys(cases, report, root):
     for case in cases:
         key, p = case['rule'], Path(case['path'])
         fixture = root / p
-        if p.parts[:1] != ('goldens',) or '..' in p.parts or fixture.resolve() != root.resolve() / p or not fixture.is_file():
+        if (p.parts[:1] != ('goldens',) or '..' in p.parts
+                or fixture.resolve() != root.resolve() / p or not fixture.is_file()):
             raise ValueError(f'{key}: missing or invalid golden path {p}')
         actual = findings[key, str(p)]
         expected = [dict(rule=key, path=str(p), **i) for i in case['issues']]
@@ -89,8 +90,6 @@ def expand(rows, schema, research, annex, providers, verified):
         engines = providers.get(key, [])
         if work['status'] in ('implemented', 'completed') and key not in verified:
             raise ValueError(f'{key}: missing verification evidence')
-        if key in verified and not engines:
-            raise ValueError(f'{key}: verified rule has no runnable provider')
         if engines and work['status'] != 'completed':
             work['status'] = 'implemented' if key in verified else 'needs_goldens'
         rules[key] = dict(sonar=sonar, feasibility=assessment, work=work, engines=engines)
@@ -101,6 +100,8 @@ def expand(rows, schema, research, annex, providers, verified):
     if not verified <= rows.keys():
         raise ValueError('verified keys outside the roadmap')
     runnable = {k for k in rows if providers.get(k)}
+    if missing := verified - runnable:
+        raise ValueError(f'{min(missing)}: verified rule has no runnable provider')
     progress = dict(total=len(rows), runnable=len(runnable), awaitingGoldens=len(runnable - verified),
                     verified=len(verified), released=sum(r['work']['status'] == 'completed' for r in rules.values()))
     return dict(formatVersion=2, progress=progress, catalog=catalog, research=research['method'], phases=phases,

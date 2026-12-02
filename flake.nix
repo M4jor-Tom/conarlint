@@ -104,6 +104,10 @@
         };
       };
       checks.${system} = {
+        self-scan = pkgs.runCommand "conarlint-self-scan" {} ''
+          ${conarlint}/bin/conarlint ${./.} > "$out"
+          ${pkgs.jq}/bin/jq -e '. == [] or error(tojson)' "$out" >/dev/null
+        '';
         roadmap = pkgs.runCommand "conarlint-registry-check" {
           nativeBuildInputs = [ nextTask conarlint pkgs.jq (pkgs.python3.withPackages (ps: [ ps.jsonschema ])) ];
           CONARLINT_BIN = "${conarlint}/bin/conarlint";

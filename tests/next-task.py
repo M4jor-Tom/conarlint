@@ -38,7 +38,8 @@ assert (research['id'], research['action']) == ('a:r', 'refine')
 assert run({'a': row('py', 'conditional')})['result'] == 'no_match'
 assert run({'a': row('py', 'backlog')}, state='backlog')['action'] == 'refine'
 assert run({'a': row('py', 'conditional')}, state='conditional')['action'] == 'refine'
-assert run({str(i): row('py', s) for i, s in enumerate(['completed','implemented','deferred','not_planned'])})['result'] == 'exhausted'
+finished = ['completed', 'implemented', 'deferred', 'not_planned']
+assert run({s: row('py', s) for s in finished})['result'] == 'exhausted'
 fixture = {'python:S1': row('py', status='needs_goldens')}
 assert run(fixture)['result'] == 'no_match'
 assert run(fixture, state='needs_goldens')['action'] == 'add_goldens'

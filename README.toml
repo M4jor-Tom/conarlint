@@ -8,7 +8,7 @@ commands = ["nix run . -- /path/to/repo", "nix run . -- --rule python:S3358 /pat
 fromAnotherRepo = "nix run ~/repos/conarlint -- ."
 defaultRoot = "Current directory; the scanned repository does not need a flake."
 extensions = [".py", ".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".mts", ".cts"]
-respect = [".gitignore", ".ignore"]
+respect = [".gitignore", ".ignore", "conarlint.toml [[ignore]] paths"]
 skip = [".git", ".venv", "__pycache__", "node_modules", "file symlinks"]
 output = "Paths are relative to the scanned root. Lines start at 1. Columns, when present, are zero-based UTF-16 offsets with an exclusive end. An empty array means no findings."
 engine = "Each engine scans the files whose extensions it supports. Each finding names the winning engine. A shared canonical rule at the same normalized primary location appears once, with the highest-ranked reporter's message and location. Unmapped rule IDs remain distinct. File-level issues have no line or column."
@@ -30,6 +30,15 @@ maxCognitiveComplexity = 20
 '''
 result = "A function scoring 19 reports in Python but passes in TypeScript. Both keep the 500-line limit. Resolution is per key (language > project > built-in), not table order."
 validation = "Project values request enforcement in every discovered applicable language. Language declarations request it even without source files. Invalid config and unsupported requests fail before analysis with exit 2 and empty stdout; only missing coverage prints the new-issue URL. A rule filter cannot bypass preflight."
+
+[settings.ignore]
+example = '''[[ignore]]
+path = "./goldens/**/invalid.*"
+
+[[ignore]]
+path = "generated/**"
+'''
+matching = "Each path is an exclusion glob anchored at the scan root; leading ./ is optional. * stays within a path component, ** spans directory levels. Matching files and directories are skipped before language discovery and analysis. Nonmatching files remain subject to the normal ignore files."
 
 [fixtureBoundaries]
 "python:S1131" = "A clean CRLF file passes; trailing spaces on the last line without a newline produce a line issue."
@@ -68,6 +77,7 @@ outcomes = "no_match includes counts of unfinished work across all languages; ex
 
 [audit]
 current = "nix flake check"
+selfScan = "The self-scan check runs the packaged scanner on this repository and requires an empty findings array. Only invalid golden fixtures are excluded by conarlint.toml; the separate golden oracle still checks them."
 history = "nix run .#check-roadmap"
 registry = "The flake checks row and metadata schemas, duplicate properties, research assignments, phase gates and implemented rules against goldens. Counts and the SHA-256 of sorted IDs (one UTF-8 ID per line, final LF) are calculated on demand, not independent evidence."
 upstream = "The history audit checks the exported bytes against the pinned detection rows with only the obsolete Hoonarqube membership field removed. It also compares every upstream rule and the catalog provenance to the pinned Git blob in the annex. Refresh that pin only when deliberately updating the catalog."
