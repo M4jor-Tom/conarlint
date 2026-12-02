@@ -1,4 +1,4 @@
-"""Invoke the pinned SonarJS project bridge once for all discovered JS/TS inputs."""
+"""Configure the pinned project bridge for one discovered language batch."""
 import json
 from pathlib import Path
 import re
@@ -9,8 +9,18 @@ import time
 
 bundle, node, grpc = sys.argv[1:]
 bundle = Path(bundle)
-paths = {str(Path(p).absolute()): p for p in json.load(sys.stdin)}
-rules = json.loads((bundle / 'rules.json').read_text())
+batch = json.load(sys.stdin)
+paths = {str(Path(p).absolute()): p for p in batch['paths']}
+hook = json.loads((bundle / 'rules.json').read_text())
+language = {'javascript': 'JS_TS_LANGUAGE_JS', 'typescript': 'JS_TS_LANGUAGE_TS'}[batch['language']]
+rules = []
+for key, options in batch['rules'].items():
+    if key != hook['key'] or len(options) != 1 or type(options[0]) is not int:
+        raise ValueError(f'unknown SonarJS binding: {key} {options}')
+    rules.append(dict(hook, language=language, configurations=options,
+                      fileTypeTargets=['FILE_TYPE_MAIN', 'FILE_TYPE_TEST']))
+
+
 def file_type(relative):
     path = Path(relative)
     if {'test', 'tests', '__tests__'}.intersection(path.parts[:-1]) or path.stem.endswith(('.test', '.spec')):
@@ -18,7 +28,10 @@ def file_type(relative):
     return 'FILE_TYPE_MAIN'
 
 
-request = dict(configuration=dict(baseDir=str(Path.cwd()), skipAst=True, detectBundles=False,
+# filterSize compares UTF-8 bytes to 1000 * maxFileSize; zero is not unlimited at this pin.
+input_kb = max(Path(path).stat().st_size // 1000 + 1 for path in paths)
+request = dict(configuration=dict(baseDir=str(Path.cwd()), skipAst=True, sonarlint=True, detectBundles=False,
+                                  maxFileSize=input_kb, jsTsExclusions={'values': []}, detectGeneratedCode=False,
                                   createTsProgramForOrphanFiles=True, skipNodeModuleLookupOutsideBaseDir=True),
                rules=rules, files={p: {'fileType': file_type(relative)} for p, relative in paths.items()})
 with tempfile.TemporaryDirectory() as tmp:

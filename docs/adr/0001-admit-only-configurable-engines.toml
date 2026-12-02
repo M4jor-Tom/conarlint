@@ -1,0 +1,42 @@
+title = "0001. Admit detections that honor ConarLint settings"
+date = 2026-12-01
+status = "Accepted"
+decider = "Project maintainer"
+context = "A project sets policy per language. An engine can enforce that policy for one detection while hard-coding a reporting threshold in another."
+decision = "Decide separately for each pinned engine, detection and language. Use a detection if it has no policy parameters, or if it can honor ConarLint's effective value for every such parameter. A single hard-coded policy parameter excludes that implementation of the detection, even if it matches today's default. It does not exclude other detections from the engine or another engine's implementation of the same rule. Apply this to external and native detections alike."
+precedence = "Resolve each key independently: a language override in conarlint.toml wins over the project value, which wins over the ConarLint default. File order does not matter. No file means ConarLint defaults, not upstream defaults. There are no engine or detector overrides."
+selection = "Enable only verified detections for the language being scanned. If an adapter cannot select them without also running excluded or unverified detections, do not use that engine for that language until it can. Dropping findings after the scan or relying on deduplication is not rule selection."
+consequences = "Only admitted detections count as settings coverage. If no admitted detection can enforce an explicitly requested setting for an applicable language, fail with the setting, language and ConarLint issue URL; do not silently ignore the request."
+
+# Known exclusions at the audited pins. Unlisted detections are not implicitly approved.
+[engines.hoonarqube]
+version = "0.11.1"
+excluded = ["javascript:S3776", "typescript:S3776"]
+reason = "The JS/TS cognitive-complexity limit is fixed at 15. With a TypeScript limit of 20, this implementation still flags a score of 16. The Python implementation reads an option and can be evaluated independently."
+evidence = "https://github.com/openhoo/hoonarqube/blob/v0.11.1/crates/hoonarqube-jsts/src/rules/batch2d/s1541_s3776_report_complexity.rs"
+
+selector = "The 0.11.1 analyze CLI selects profiles, not individual rule IDs: analyze --rule python:S1131 is an argument error. fix --rule selects fixes, not checks for analysis. On score-16 inputs sonar-parity co-reports S121 and the excluded S3776 in JS and TS; on Python it co-reports S1131 and S3776. The native recommended/extended/strict profiles are cumulative, not allowlists. github-code-quality isolates a different suite, not a single rule (17 JS/TS and six Python IDs in GITHUB_QUALITY_RULE_IDS at v0.11.1). Its SARIF reported both js/assignment-to-constant and js/useless-assignment-to-local on the same input. Path exclusions and SARIF result filtering do not change rule execution."
+selectionDecision = "No verified per-rule selection for Python, JavaScript or TypeScript through this pinned CLI; ship none of those three combinations. Revisit with a selectable adapter or pin. This is independent of whether a particular check's threshold is configurable."
+
+[engines.oxlint]
+version = "1.91.0"
+excluded = ["nextjs/no-typos (JavaScript and TypeScript)"]
+reason = "The Next.js export check reported a name one edit away from getStaticProps but not one two edits away. The binary rejected a threshold option."
+evidence = "https://github.com/oxc-project/oxc/blob/f3fcdcc61b08e9880476279ba21a363967940fa4/crates/oxc_linter/src/rules/nextjs/no_typos.rs#L59-L106"
+
+[engines.sonarjs]
+version = "14.6.0.46571"
+excluded = ["javascript:S1192", "typescript:S1192"]
+reason = "The duplicate occurrence count is configurable, but the minimum trimmed literal length is fixed at 10. Three copies of 'word-test' produced no finding; three copies of 'word-test-' produced one in each language."
+evidence = "https://github.com/SonarSource/SonarJS/blob/b5adf957c1f021ed3ceb78f04be9c7b701a86945/packages/analysis/src/jsts/rules/S1192/rule.ts#L27-L85"
+
+[engines.sonarpython]
+version = "5.33.0.48743"
+excluded = ["python:S6742"]
+reason = "PandasChainInstructionCheck compares chain.size() against the literal 7, not a rule property. Six consecutive DataFrame.copy() calls produced no finding; seven produced one."
+evidence = "https://repo.maven.apache.org/maven2/org/sonarsource/python/python-checks/5.33.0.48743/python-checks-5.33.0.48743-sources.jar"
+
+[resumption]
+state = "The project-settings branch selects verified checks before analysis, resolves root policy per key/language, and validates explicit enforcement requests before scanning. All five starting metrics have bindings for Python, JavaScript and TypeScript. The CLI's --settings-reference derives the public inventory and support table from the same definitions and bindings used in scans."
+next = "Admit additional detections one pinned implementation and language at a time: verify every policy parameter and the pre-analysis selector before adding bindings. Re-evaluate the evidence on version changes; do not turn broad profiles back on to recover catalog counts."
+verification = "The packaged acceptance suites pin selected IDs, winning fixture locations, provider contributions, physical units, cognitive score boundaries, config equivalence and failure diagnostics. Current engine selection does not modify historical release or upstream catalog evidence."

@@ -17,6 +17,20 @@ trace = "CONARLINT_TRACE=1 nix run . -- /path/to/repo prints engine completion i
 exitCodes = { successIncludingFindings = 0, usageOrScanError = 2 }
 ciGateBash = "set -o pipefail; nix run . -- . | jq -e 'length == 0'"
 
+[settings]
+file = "Put conarlint.toml in the scan root. Only this file is read; parent and nested configs have no effect. A missing or empty file uses ConarLint defaults."
+reference = "nix run . -- --settings-reference"
+readReference = "The JSON reference lists each key's measurement, type, default, allowed values, applicable languages and the selected engine/rule bindings. Integer maxima are inclusive: equality passes. A byte limit diagnoses large files; it does not skip them."
+example = '''[settings]
+maxCognitiveComplexity = 18
+maxFileLines = 500
+
+[settings.languages.typescript]
+maxCognitiveComplexity = 20
+'''
+result = "A function scoring 19 reports in Python but passes in TypeScript. Both keep the 500-line limit. Resolution is per key (language > project > built-in), not table order."
+validation = "Project values request enforcement in every discovered applicable language. Language declarations request it even without source files. Invalid config and unsupported requests fail before analysis with exit 2 and empty stdout; only missing coverage prints the new-issue URL. A rule filter cannot bypass preflight."
+
 [fixtureBoundaries]
 "python:S1131" = "A clean CRLF file passes; trailing spaces on the last line without a newline produce a line issue."
 "python:OneStatementPerLine" = "An inline ellipsis function passes; three calls on one line produce one issue, not three."
@@ -29,7 +43,7 @@ ciGateBash = "set -o pipefail; nix run . -- . | jq -e 'length == 0'"
 rows = "src/catalog/rows.rs (typed Rust records in strict full-key order)"
 export = "nix run . -- --dump-detections"
 progress = "python3 tools/registry.py | jq .progress"
-credit = "Runnable counts distinct catalog keys registered by a production provider (including native ConarLint) or observed before deduplication. Hoonarqube has no executable rule registry, so only observed findings count toward its coverage. Runnable rules without a passing rule-specific pair need goldens, not another implementation. Released is a subset of verified, not extra credit."
+credit = "Runnable counts distinct catalog keys selected by a production provider before analysis. Physical-unit detections outside the pinned catalog do not inflate its progress totals. Runnable rules without a passing rule-specific pair need goldens, not another implementation. Released is a subset of verified, not extra credit."
 schema = "docs/detections.schema.json"
 research = "docs/research.toml"
 annex = "docs/annex.toml"
@@ -64,8 +78,7 @@ release = "Run from this checkout. CI must fetch release tags and history. Each 
 fixtures = "goldens/"
 expected = "goldens/expected.json"
 python = "Sonar Python 5.33.0.48743 released check classes"
-javascript = "SonarJS 14.6.0.46571 local project bridge with its released hook catalog and default parameters"
-ruleSource = "https://github.com/SonarSource/SonarJS/blob/b5adf957c1f021ed3ceb78f04be9c7b701a86945/packages/analysis/src/jsts/rules/S121/index.ts"
+javascript = "Oxlint 1.91.0 for control-body braces and parser-backed function spans; SonarJS 14.6.0.46571 for function cognitive complexity"
 inspect = '''jq . "$(nix build --no-link --print-out-paths .#reference)"'''
 comparison = "The reference target runs the packaged conarlint on the fixtures. The checks compare it with reviewed snapshots, check the contributing engine on each finding and verify the dispatch order independently. They never invoke analyzer binaries directly. Building the reference does not rewrite expectations."
-limits = "Local Python, JS and TS only; no notebooks, external rule plugins, SonarQube Server profiles, build artifacts or whole-catalog parity guarantee. Oxlint uses bundled plugins, all warning categories and its pinned type-aware helper; type-dependent findings need resolvable types. SonarJS uses loopback; Java, Node and the bridge are provided by Nix. Only primary locations are reported."
+limits = "Local Python, JS and TS only; no notebooks, user-supplied rule plugins, SonarQube Server profiles, build artifacts or whole-catalog parity guarantee. Oxlint enables only curly and the packaged function-lines plugin. Hoonarqube 0.11.1 cannot isolate the reviewed detections (ADR 0001) and does not run. SonarJS uses loopback; Java, Node and the bridge are provided by Nix. Only primary locations are reported."

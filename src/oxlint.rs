@@ -1,5 +1,5 @@
 //! Normalize Oxlint byte spans and explicitly equivalent rule IDs.
-use crate::Result;
+use crate::{Result, Rules};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command};
@@ -26,46 +26,6 @@ struct Span {
     length: usize,
 }
 
-fn rule(path: &Path, code: Option<&str>) -> String {
-    let lang = match path.extension().and_then(|e| e.to_str()) {
-        Some("ts" | "mts" | "cts" | "tsx") => "typescript",
-        _ => "javascript",
-    };
-    match code {
-        Some("eslint(curly)") => format!("{lang}:S121"),
-        Some("eslint(no-debugger)") => format!("{lang}:S1525"),
-        Some("eslint(no-extra-semi)") => format!("{lang}:S1116"),
-        Some(key) => format!("oxlint:{key}"),
-        None => "oxlint:diagnostic".into(),
-    }
-}
-
-// Resolve rule IDs through the same mapping as scan(), but only for rules the pinned binary ships.
-pub fn rules() -> Result<Vec<String>> {
-    let output = Command::new(option_env!("OXLINT_BIN").unwrap_or("oxlint"))
-        .args(["--rules", "-f", "json"])
-        .output()?;
-    if !output.status.success() {
-        return Err("could not list Oxlint rules".into());
-    }
-    #[derive(Deserialize)]
-    struct Rule {
-        scope: String,
-        value: String,
-    }
-    let mut ids = Vec::new();
-    for r in serde_json::from_slice::<Vec<Rule>>(&output.stdout)? {
-        let code = format!("{}({})", r.scope, r.value);
-        for extension in ["sample.js", "sample.ts"] {
-            let id = rule(Path::new(extension), Some(&code));
-            if !id.starts_with("oxlint:") {
-                ids.push(id);
-            }
-        }
-    }
-    Ok(ids)
-}
-
 // Oxlint spans are byte offsets. JSON locations use ECMAScript line terminators
 // and UTF-16 columns, not bytes or terminal display columns.
 fn line_starts(source: &str) -> Vec<usize> {
@@ -79,24 +39,33 @@ fn line_starts(source: &str) -> Vec<usize> {
         .collect()
 }
 
-pub fn scan(root: &Path, batch: &[String]) -> Result<Vec<Value>> {
+pub fn scan(root: &Path, batch: &[String], lang: &str, rules: &Rules) -> Result<Vec<Value>> {
+    let mut config: Value = serde_json::from_str(include_str!("../oxlint.json"))?;
+    for (&id, args) in rules {
+        match (id, args.as_slice()) {
+            ("S121", [mode, consistent]) => {
+                let mut options = vec![json!("warn"), mode.clone()];
+                if consistent.as_bool().ok_or("invalid consistency setting")? {
+                    options.push(json!("consistent"));
+                }
+                config["rules"]["curly"] = Value::Array(options);
+            }
+            ("PhysicalFunctionLines", [limit]) => {
+                let plugin =
+                    option_env!("FUNCTION_LINES_PLUGIN").ok_or("missing function-lines plugin")?;
+                config["jsPlugins"] = json!([plugin]);
+                config["rules"]["conarlint/function-lines"] = json!(["warn", limit]);
+            }
+            _ => return Err(format!("unknown Oxlint binding {id}").into()),
+        }
+    }
+    let file = tempfile::Builder::new().suffix(".json").tempfile()?;
+    serde_json::to_writer(file.as_file(), &config)?;
     let output = Command::new(option_env!("OXLINT_BIN").unwrap_or("oxlint"))
         .current_dir(root)
-        .env(
-            "OXLINT_TSGOLINT_PATH",
-            option_env!("TSGOLINT_BIN").unwrap_or("tsgolint"),
-        )
-        .args([
-            "--type-aware",
-            "--disable-nested-config",
-            "-c",
-            option_env!("OXLINT_CONFIG")
-                .unwrap_or(concat!(env!("CARGO_MANIFEST_DIR"), "/oxlint.json")),
-            "--no-ignore",
-            "--format",
-            "json",
-            "--",
-        ])
+        .args(["--disable-nested-config", "-c"])
+        .arg(file.path())
+        .args(["--no-ignore", "--format", "json", "--"])
         .args(batch)
         .output()?;
     if !output.status.success() {
@@ -132,7 +101,17 @@ pub fn scan(root: &Path, batch: &[String]) -> Result<Vec<Value>> {
             Ok((line, text.encode_utf16().count()))
         };
         for diag in group {
-            let rule = rule(Path::new(path), diag.code.as_deref());
+            let rule = match diag.code.as_deref() {
+                Some("eslint(curly)") => format!("{lang}:S121"),
+                Some("conarlint(function-lines)") => format!("{lang}:PhysicalFunctionLines"),
+                other => {
+                    return Err(format!(
+                        "unexpected Oxlint diagnostic: {other:?}: {}",
+                        diag.message
+                    )
+                    .into());
+                }
+            };
             let Some(label) = diag.labels.first() else {
                 rows.push(json!({"rule":rule,"path":path,"message":diag.message}));
                 continue;

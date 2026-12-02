@@ -13,7 +13,8 @@ binary, source = sys.argv[1], Path(sys.argv[2])
 def scan(repo, *args):
     p = subprocess.run([binary, *args, repo], env={**os.environ, 'CONARLINT_TRACE': '1'},
                        capture_output=True, text=True, check=True)
-    return json.loads(p.stdout), [s.split()[1].removesuffix(':') for s in p.stderr.splitlines() if s.startswith('completed ')]
+    return json.loads(p.stdout), [(s.split()[1][:-1], int(s.split()[4])) for s in p.stderr.splitlines()
+                                 if s.startswith('completed ')]
 
 
 with tempfile.TemporaryDirectory(prefix='scan repo with spaces ') as tmp:
@@ -24,8 +25,8 @@ with tempfile.TemporaryDirectory(prefix='scan repo with spaces ') as tmp:
     (root / 'ignored.py').write_text('unseen = 1  \n')
     (root / 'linked.py').symlink_to(root / 'ignored.py')
     rows, engines = scan(root)
-    assert engines == ['oxlint', 'sonarjs', 'sonarpython', 'hoonarqube'], engines
-    assert {r['engine'] for r in rows} == set(engines)
+    assert engines == [('oxlint', 7), ('sonarjs', 0), ('sonarpython', 5), ('native', 0)], engines
+    assert {r['engine'] for r in rows} == {'oxlint', 'sonarpython'}
     assert rows == json.loads((source / 'all.json').read_text()), 'full CLI snapshot differs'
     cases = json.loads((source / 'expected.json').read_text())
     for rule in {case['rule'] for case in cases}:
@@ -39,13 +40,11 @@ with tempfile.TemporaryDirectory(prefix='scan repo with spaces ') as tmp:
         assert bool(actual) == (Path(case['path']).stem == 'invalid'), case
     for rule in ['javascript:S121', 'python:S1131']:
         assert scan(root, '--rule', rule)[0] == [r for r in rows if r['rule'] == rule]
-    for path in ['invalid.js', 'valid.js']:
-        overlapping = [r for r in rows if r['path'] == 'goldens/overlap/' + path]
-        expected = path == 'invalid.js'
-        assert [r['engine'] for r in overlapping if r['rule'] == 'javascript:S121'] == (['oxlint'] if expected else [])
-        assert [r['engine'] for r in overlapping if r['rule'] == 'javascript:S1116'] == (['sonarjs'] if expected else [])
-        assert [r['engine'] for r in overlapping if r['rule'] == 'javascript:S1525'] == (['oxlint'] if expected else [])
-        assert [r['engine'] for r in overlapping if r['rule'] == 'javascript:S1451'] == ['sonarjs']
+    # Formerly overlapping reporters are no longer selected. Keep the fixture
+    # and verify exactly which reporter and range survive the policy change.
+    overlap = [r for r in rows if r['path'].startswith('goldens/overlap/')]
+    assert [(r['path'], r['rule'], r['engine'], r['startLine'], r['startColumn'], r['endLine'], r['endColumn'])
+            for r in overlap] == [('goldens/overlap/invalid.js', 'javascript:S121', 'oxlint', 2, 13, 2, 22)]
     for args in [['--rule', 'not-qualified', tmp], [root / 'missing']]:
         p = subprocess.run([binary, *args], capture_output=True)
         assert p.returncode == 2 and not p.stdout and p.stderr
@@ -53,9 +52,9 @@ with tempfile.TemporaryDirectory(prefix='scan repo with spaces ') as tmp:
         sample = Path(single, 'arbitrary name.py')
         sample.write_text('def foo():\n    return 1  \n')
         found, engines = scan(single)
-        assert engines == ['sonarpython', 'hoonarqube']
+        assert engines == [('sonarpython', 1), ('native', 0)]
         assert [r['engine'] for r in found if r['rule'] == 'python:S1131'] == ['sonarpython']
         sample.write_bytes(b'\xff')
         failed = subprocess.run([binary, single], capture_output=True)
-        assert failed.returncode == 2 and not failed.stdout and any(e.encode() in failed.stderr for e in engines)
+        assert failed.returncode == 2 and not failed.stdout and any(e.encode() in failed.stderr for e, _ in engines)
 print('Packaged engine order, golden findings, overlap, output filtering and input discovery passed')

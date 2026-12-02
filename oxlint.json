@@ -1,5 +1,4 @@
 {
-  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "react", "jsdoc", "jest", "vitest", "jsx-a11y", "nextjs", "react-perf", "promise", "node", "vue"],
-  "categories": {"correctness":"warn", "suspicious":"warn", "pedantic":"warn", "perf":"warn", "style":"warn", "restriction":"warn", "nursery":"warn"},
-  "rules": {"curly": ["warn", "all"]}
+  "plugins": [],
+  "categories": {"correctness": "off"}
 }

@@ -1,7 +1,8 @@
 mod catalog;
 mod findings;
-mod hoon;
+mod native;
 mod oxlint;
+mod settings;
 
 use findings::Reports;
 use ignore::WalkBuilder;
@@ -18,14 +19,23 @@ use std::{
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const HELP: &str = "conarlint [--rule KEY] [REPOSITORY]\nPrint findings as JSON. Default directory: .; --rule filters by qualified rule ID.";
 
-fn sonar(bin: &str, root: &Path, paths: &[String]) -> Result<Vec<Value>> {
+fn sonar(
+    bin: &str,
+    root: &Path,
+    paths: &[String],
+    lang: &str,
+    rules: &Rules,
+) -> Result<Vec<Value>> {
     let mut child = Command::new(bin)
         .current_dir(root)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()?;
-    let sent = serde_json::to_writer(child.stdin.take().unwrap(), paths);
+    let sent = serde_json::to_writer(
+        child.stdin.take().unwrap(),
+        &serde_json::json!({"paths":paths, "language":lang, "rules":rules}),
+    );
     let output = child.wait_with_output()?;
     if !output.status.success() {
         return Err(format!(
@@ -56,81 +66,84 @@ fn sonar(bin: &str, root: &Path, paths: &[String]) -> Result<Vec<Value>> {
     Ok(rows)
 }
 
-type Scan = fn(&Path, &[String]) -> Result<Vec<Value>>;
+type Rules = BTreeMap<&'static str, Vec<Value>>;
+type Scan = fn(&Path, &[String], &str, &Rules) -> Result<Vec<Value>>;
 struct Engine {
     name: &'static str,
-    applies: fn(&str) -> bool,
+    languages: &'static [&'static str],
+    // Public rule and the ordered, typed policy arguments for its adapter.
+    checks: &'static [(&'static str, &'static [&'static str])],
     scan: Scan,
-    registered: fn() -> Result<Vec<String>>,
 }
-fn script(ext: &str) -> bool {
-    matches!(
-        ext,
-        "js" | "jsx" | "mjs" | "cjs" | "ts" | "tsx" | "mts" | "cts"
-    )
-}
-// Trust order is reviewed by maintainers, never computed at runtime.
-// Native checks register Rust functions with the same signature as these adapters.
+const SCRIPT: &[&str] = &["javascript", "typescript"];
+// Trust order is reviewed by maintainers, never computed at runtime (ADR 0001).
 const ENGINES: &[Engine] = &[
     Engine {
         name: "oxlint",
-        applies: script,
+        languages: SCRIPT,
+        checks: &[
+            ("S121", &["controlBodyBraces", "consistentBranchBraces"]),
+            ("PhysicalFunctionLines", &["maxFunctionLines"]),
+        ],
         scan: oxlint::scan,
-        registered: oxlint::rules,
     },
     Engine {
         name: "sonarjs",
-        applies: script,
-        scan: |r, p| sonar(option_env!("SONARJS_BIN").unwrap_or("sonarjs"), r, p),
-        registered: || {
-            let hooks: Vec<Value> = serde_json::from_slice(&fs::read(
-                option_env!("SONARJS_RULES").ok_or("missing SonarJS hooks")?,
-            )?)?;
-            hooks
-                .iter()
-                .map(|h| {
-                    let lang = match h["language"].as_str() {
-                        Some("JS_TS_LANGUAGE_JS") => "javascript",
-                        Some("JS_TS_LANGUAGE_TS") => "typescript",
-                        _ => return Err("unknown hook language".into()),
-                    };
-                    Ok(format!(
-                        "{lang}:{}",
-                        h["key"].as_str().ok_or("missing hook key")?
-                    ))
-                })
-                .collect()
-        },
+        languages: SCRIPT,
+        checks: &[("S3776", &["maxCognitiveComplexity"])],
+        scan: |r, p, l, c| sonar(option_env!("SONARJS_BIN").unwrap_or("sonarjs"), r, p, l, c),
     },
     Engine {
         name: "sonarpython",
-        registered: || {
-            Ok(serde_json::from_slice(&fs::read(
-                option_env!("SONARPYTHON_RULES").ok_or("missing SonarPython checks")?,
-            )?)?)
-        },
-        applies: |ext| ext == "py",
-        scan: |r, p| {
+        languages: &["python"],
+        checks: &[
+            ("PhysicalFunctionLines", &["maxFunctionLines"]),
+            ("S3358", &[]),
+            ("S1131", &[]),
+            ("OneStatementPerLine", &["maxStatementsPerLine"]),
+            ("S1142", &["maxReturnsOrYields"]),
+            ("S3776", &["maxCognitiveComplexity"]),
+        ],
+        scan: |r, p, l, c| {
             sonar(
                 option_env!("SONARPYTHON_BIN").unwrap_or("sonarpython"),
                 r,
                 p,
+                l,
+                c,
             )
         },
     },
     Engine {
-        name: "hoonarqube",
-        applies: |ext| script(ext) || ext == "py",
-        scan: hoon::scan,
-        // The upstream catalog is not a list of executable checks. Use observed diagnostics.
-        registered: || Ok(Vec::new()),
+        name: "native",
+        languages: settings::LANGUAGES,
+        checks: &[
+            ("FileBytes", &["maxFileBytes"]),
+            ("PhysicalFileLines", &["maxFileLines"]),
+            ("LineColumns", &["maxLineColumns"]),
+        ],
+        scan: native::scan,
     },
 ];
+
+fn policy_bindings() -> Vec<(&'static str, &'static str, &'static str, &'static str)> {
+    let mut bindings = Vec::new();
+    for e in ENGINES {
+        for &lang in e.languages {
+            for &(rule, keys) in e.checks {
+                bindings.extend(keys.iter().map(|&key| (lang, key, e.name, rule)));
+            }
+        }
+    }
+    bindings
+}
 
 fn dispatch(root: &Path, mut receive: impl FnMut(&Engine, Vec<Value>)) -> Result<()> {
     if !root.is_dir() {
         return Err(format!("not a directory: {}", root.display()).into());
     }
+    let config = settings::Config::load(root)?;
+    let mut inputs: BTreeMap<&str, Vec<String>> = BTreeMap::new();
     let walker = WalkBuilder::new(root)
         .hidden(false)
         .parents(false)
@@ -143,38 +156,77 @@ fn dispatch(root: &Path, mut receive: impl FnMut(&Engine, Vec<Value>)) -> Result
             )
         })
         .build();
-    let mut inputs = vec![Vec::new(); ENGINES.len()];
     for entry in walker {
         let entry = entry?;
         if !entry.file_type().is_some_and(|t| t.is_file()) {
             continue;
         }
         let path = entry.path();
-        let Some(ext) = path.extension().and_then(|s| s.to_str()) else {
+        let Some(lang) = path
+            .extension()
+            .and_then(|s| s.to_str())
+            .and_then(settings::language)
+        else {
             continue;
         };
-        for (e, paths) in ENGINES.iter().zip(&mut inputs) {
-            if (e.applies)(ext) {
-                paths.push(
-                    path.strip_prefix(root)?
-                        .to_str()
-                        .ok_or("non-UTF-8 source path")?
-                        .to_owned(),
-                );
-            }
-        }
+        inputs.entry(lang).or_default().push(
+            path.strip_prefix(root)?
+                .to_str()
+                .ok_or("non-UTF-8 source path")?
+                .to_owned(),
+        );
     }
-    for (e, mut paths) in ENGINES.iter().zip(inputs) {
-        if paths.is_empty() {
+    let supported: Vec<_> = policy_bindings()
+        .into_iter()
+        .map(|(lang, key, _, _)| (lang, key))
+        .collect();
+    let resolved = config
+        .resolve(&inputs.keys().copied().collect(), &supported)
+        .map_err(|err| format!("{}: {err}", root.join(settings::FILE_NAME).display()))?;
+    for paths in inputs.values_mut() {
+        paths.sort();
+    }
+    for e in ENGINES {
+        let mut rows = Vec::new();
+        let mut count = 0;
+        for &lang in e.languages {
+            let Some(paths) = inputs.get(lang) else {
+                continue;
+            };
+            let rules = e
+                .checks
+                .iter()
+                .map(|&(id, keys)| {
+                    (
+                        id,
+                        keys.iter().map(|&k| resolved[lang][k].clone()).collect(),
+                    )
+                })
+                .collect::<Rules>();
+            let batch =
+                (e.scan)(root, paths, lang, &rules).map_err(|err| format!("{}: {err}", e.name))?;
+            for row in &batch {
+                if !row["rule"]
+                    .as_str()
+                    .and_then(|id| id.split_once(':'))
+                    .is_some_and(|(l, k)| l == lang && rules.contains_key(k))
+                {
+                    return Err(
+                        format!("{}: unexpected rule {} for {lang}", e.name, row["rule"]).into(),
+                    );
+                }
+            }
+            rows.extend(batch);
+            count += paths.len();
+        }
+        if count == 0 {
             continue;
         }
-        paths.sort();
-        let rows = (e.scan)(root, &paths).map_err(|err| format!("{}: {err}", e.name))?;
         if env::var_os("CONARLINT_TRACE").is_some() {
             eprintln!(
                 "completed {}: {} files, {} findings",
                 e.name,
-                paths.len(),
+                count,
                 rows.len()
             );
         }
@@ -190,16 +242,15 @@ fn scan(root: &Path, selected: Option<&str>) -> Result<Vec<Value>> {
 }
 
 fn engine_rules(root: &Path) -> Result<()> {
-    let mut ids: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
+    dispatch(root, |_, _| {})?;
+    let mut ids: BTreeMap<_, BTreeSet<_>> = BTreeMap::new();
     for e in ENGINES {
-        ids.insert(e.name, (e.registered)()?.into_iter().collect());
+        for &lang in e.languages {
+            ids.entry(e.name)
+                .or_default()
+                .extend(e.checks.iter().map(|(key, _)| format!("{lang}:{key}")));
+        }
     }
-    dispatch(root, |e, rows| {
-        ids.get_mut(e.name).unwrap().extend(
-            rows.into_iter()
-                .map(|r| r["rule"].as_str().unwrap().to_owned()),
-        )
-    })?;
     serde_json::to_writer(io::stdout().lock(), &ids)?;
     println!();
     Ok(())
@@ -214,10 +265,15 @@ fn run() -> Result<()> {
         .as_slice()
     {
         ["--engine-rules", path] => return engine_rules(&fs::canonicalize(path)?),
+        ["--settings-reference"] => {
+            serde_json::to_writer_pretty(io::stdout().lock(), &settings::reference())?;
+            println!();
+            return Ok(());
+        }
         ["--dump-detections"] => return catalog::dump(io::BufWriter::new(io::stdout().lock())),
         ["--help" | "-h"] => {
             println!(
-                "{HELP}\n--dump-detections  Export the sorted detection catalog.\n--engine-rules REPOSITORY  List registered and observed rule IDs by engine."
+                "{HELP}\n--settings-reference  List project settings and their enforcing detectors.\n--dump-detections  Export the sorted detection catalog.\n--engine-rules REPOSITORY  List selected rule IDs by engine."
             );
             return Ok(());
         }

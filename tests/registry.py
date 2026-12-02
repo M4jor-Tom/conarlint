@@ -25,11 +25,18 @@ view = expand(rows, schema, research, annex, providers, verified)
 rules = view['detections']
 assert view['progress']['runnable'] == sum(bool(v['engines']) for v in rules.values())
 assert view['progress']['runnable'] == view['progress']['verified'] + view['progress']['awaitingGoldens']
+# Catalog parity is narrower than the engine inventory: physical-unit IDs
+# are not Sonar lines-of-code checks. Pin ownership, not just totals.
+expected = {'javascript:S121': ['oxlint'], 'typescript:S121': ['oxlint'],
+            'javascript:S3776': ['sonarjs'], 'typescript:S3776': ['sonarjs'],
+            **{'python:' + key: ['sonarpython'] for key in
+               ['OneStatementPerLine', 'S1131', 'S1142', 'S3358', 'S3776']}}
+assert {k: v['engines'] for k, v in rules.items() if v['engines']} == expected
+assert {k for k, v in rules.items() if v['work']['status'] == 'needs_goldens'} == {
+    'python:S3776', 'javascript:S3776', 'typescript:S3776'}
 assert rules['javascript:S121']['work']['status'] == 'implemented'
-assert {'sonarjs','oxlint'} <= set(rules['javascript:S121']['engines'])
-assert rules['python:S1720']['work']['status'] == 'needs_goldens'
-assert not rules['python:S1720']['work'].get('release')
-# A rule becomes runnable when a provider registers or reports it.
+assert not rules['python:S1720']['engines'] and not rules['python:S1720']['work'].get('release')
+# A rule becomes runnable when a provider selects it.
 key = next(k for k in rules if not rules[k]['engines'])
 assert rules[key]['work']['status'] != 'needs_goldens'
 native = expand(rows, schema, research, annex, {**providers, key: ['conarlint']}, verified)

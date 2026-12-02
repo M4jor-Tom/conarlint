@@ -4,37 +4,27 @@
 
   outputs = { nixpkgs, ... }:
     let
-      # Upstream v0.11.1 distributes its Rust CLI for this platform.
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
-      engine = pkgs.stdenv.mkDerivation rec {
-        pname = "hoonarqube";
-        version = "0.11.1";
-        src = pkgs.fetchurl {
-          url = "https://github.com/openhoo/hoonarqube/releases/download/v${version}/${pname}-${version}-x86_64-unknown-linux-gnu.tar.gz";
-          hash = "sha256-7dPWz4cc5M/wT+yHkBD4tpRUN+n7VxQzC64kvq7XR5M=";
-        };
-        nativeBuildInputs = [ pkgs.autoPatchelfHook ];
-        buildInputs = [ pkgs.stdenv.cc.cc.lib ];
-        installPhase = ''
-          install -Dm755 hoonarqube $out/bin/hoonarqube
-          install -Dm644 LICENSE $out/share/licenses/hoonarqube/LICENSE
+      # The dispatcher passes explicit files. Oxlint 1.91's minified-name heuristic
+      # otherwise drops even walk roots, independently of --no-ignore.
+      oxlint = pkgs.oxlint.overrideAttrs (old: {
+        postPatch = (old.postPatch or "") + ''
+          substituteInPlace apps/oxlint/src/walk.rs \
+            --replace-fail 'if [".min.", "-min.", "_min."]' 'if dir_entry.depth() != 0 && [".min.", "-min.", "_min."]'
         '';
-      };
+      });
       conarlint = pkgs.rustPlatform.buildRustPackage {
         pname = "conarlint";
         version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package.version;
         src = pkgs.lib.fileset.toSource {
           root = ./.;
-          fileset = pkgs.lib.fileset.unions [ ./Cargo.toml ./Cargo.lock ./src ];
+          fileset = pkgs.lib.fileset.unions [ ./Cargo.toml ./Cargo.lock ./oxlint.json ./src ];
         };
         cargoLock.lockFile = ./Cargo.lock;
-        HOONARQUBE_BIN = "${engine}/bin/hoonarqube";
-        OXLINT_BIN = "${pkgs.oxlint}/bin/oxlint";
-        TSGOLINT_BIN = "${pkgs.tsgolint}/bin/tsgolint";
-        OXLINT_CONFIG = "${./oxlint.json}";
-        SONARPYTHON_RULES = "${pythonClasses}/rules.json";
-        SONARJS_RULES = "${jsBundle}/rules.json";
+        FUNCTION_LINES_PLUGIN = "${./adapters/function-lines.js}";
+        PYTHON_BIN = "${pkgs.python3}/bin/python3";
+        OXLINT_BIN = "${oxlint}/bin/oxlint";
         SONARPYTHON_BIN = pkgs.writeShellScript "sonarpython" ''
           exec ${pkgs.jdk21}/bin/java -cp '${pythonClasses}:${classpath}' SonarPython
         '';
@@ -53,15 +43,34 @@
         (jar "org/slf4j" "slf4j-api" "2.0.18" "44508fd1576500688c790b190acdd16fec4f8c79a3e0b900afd70503cf055f55")
       ];
       sonarJS = jar "org/sonarsource/javascript" "sonar-javascript-plugin" "14.6.0.46571" "sha256-h9HnT+yp7hP/2QkPj0Uk1I7A3nOen9hHsIBDCurhJow=";
-      pythonClasses = pkgs.runCommand "sonarpython-adapter" {} ''
+      pythonChecksSource = pkgs.fetchurl {
+        url = "https://repo.maven.apache.org/maven2/org/sonarsource/python/python-checks/5.33.0.48743/python-checks-5.33.0.48743-sources.jar";
+        sha256 = "07b0bdc00ac327d1ae00c49215e9f5621984be7baf773f910b75239294c1e804";
+      };
+      pythonClasses = pkgs.runCommand "sonarpython-adapter" { nativeBuildInputs = [ pkgs.unzip pkgs.jdk21 ]; } ''
         mkdir -p $out
-        ${pkgs.jdk21}/bin/javac -proc:none -cp '${classpath}' -d $out ${./adapters/SonarPython.java}
-        ${pkgs.jdk21}/bin/java -cp "$out:${classpath}" SonarPython --rules > $out/rules.json
+        # Keep the pinned statement classification and ellipsis exception exactly.
+        # Compile a separate adapter check; do not shadow the upstream fixed-limit class.
+        src=ConfigurableStatementsPerLine.java
+        unzip -p ${pythonChecksSource} org/sonar/python/checks/OneStatementPerLineCheck.java > $src
+        substituteInPlace $src \
+          --replace-fail OneStatementPerLineCheck ConfigurableStatementsPerLine \
+          --replace-fail 'public static final String CHECK_KEY' 'private final int max;
+            public ConfigurableStatementsPerLine(int max) { this.max = max; }
+            public static final String CHECK_KEY' \
+          --replace-fail 'get() > 1' 'get() > max' \
+          --replace-fail '"At most one statement is allowed' '"At most " + (max == 1 ? "one statement is" : max + " statements are") + " allowed'
+        javac -proc:none -cp '${classpath}' -d $out $src ${./adapters/SonarPython.java}
       '';
       jsBundle = pkgs.runCommand "sonarjs-adapter" { nativeBuildInputs = [ pkgs.unzip pkgs.jdk21 ]; } ''
         set -o pipefail
         mkdir -p $out
         unzip -p ${sonarJS} sonarjs-1.0.0.tgz | tar xz -C $out
+        # Do not let ESLint file pragmas turn on unselected checks or replace policy arguments.
+        # The bridge's JS/TS minification filter has no request flag; scan the dispatcher's files.
+        substituteInPlace $out/package/bin/server.cjs \
+          --replace-fail 'allowInlineConfig:!0,getRule:' 'allowInlineConfig:!1,getRule:' \
+          --replace-fail '&&IMi(e,t)&&u8u(e,t,i)' '&&u8u(e,t,i)'
         unzip -p ${sonarJS} grpc/src/proto/analyze-project.proto > $out/analyze-project.proto
         javac -proc:none -cp '${sonarJS}:${classpath}' -d . ${./adapters/SonarJsRules.java}
         java -cp '.:${sonarJS}:${classpath}' SonarJsRules > $out/rules.json
@@ -108,6 +117,12 @@
           python tools/registry.py | jq -ef docs/next-task.jq >/dev/null
           next-task --state needs_goldens --count 2 | awk 'NR == 1 && !/^STATE +RULE +NEXT ACTION$/ {exit 1} NR > 1 && $1 != "needs_goldens" {exit 1} END {if (NR != 3) exit 1}'
           python tests/formats.py .
+          touch $out
+        '';
+        settings = pkgs.runCommand "conarlint-packaged-settings-tests" {} ''
+          for suite in ${./tests/settings.py} ${./tests/providers.py} ${./tests/metrics.py}; do
+            ${pkgs.python3}/bin/python -I "$suite" ${conarlint}/bin/conarlint
+          done
           touch $out
         '';
         release = pkgs.runCommand "conarlint-release-tests" {} ''
