@@ -50,6 +50,10 @@ struct Detection {
 
 include!("rows.rs");
 
+pub fn keys() -> impl Iterator<Item = Text> {
+    ROWS.iter().map(|(key, _)| *key)
+}
+
 // The original format has one row per line and spaces after nested commas/colons.
 struct Spaced;
 impl Formatter for Spaced {

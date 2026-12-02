@@ -19,7 +19,7 @@
         version = (builtins.fromTOML (builtins.readFile ./Cargo.toml)).package.version;
         src = pkgs.lib.fileset.toSource {
           root = ./.;
-          fileset = pkgs.lib.fileset.unions [ ./Cargo.toml ./Cargo.lock ./oxlint.json ./src ];
+          fileset = pkgs.lib.fileset.unions [ ./Cargo.toml ./Cargo.lock ./oxlint.json ./src ./docs/annex.toml ];
         };
         cargoLock.lockFile = ./Cargo.lock;
         FUNCTION_LINES_PLUGIN = "${./adapters/function-lines.js}";
@@ -124,7 +124,7 @@
           touch $out
         '';
         settings = pkgs.runCommand "conarlint-packaged-settings-tests" {} ''
-          for suite in ${./tests/settings.py} ${./tests/providers.py} ${./tests/metrics.py}; do
+          for suite in ${./tests/settings.py} ${./tests/providers.py} ${./tests/metrics.py} ${./tests/coverage.py}; do
             ${pkgs.python3}/bin/python -I "$suite" ${conarlint}/bin/conarlint
           done
           touch $out

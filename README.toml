@@ -17,6 +17,12 @@ trace = "CONARLINT_TRACE=1 nix run . -- /path/to/repo prints engine completion i
 exitCodes = { successIncludingFindings = 0, usageOrScanError = 2 }
 ciGateBash = "set -o pipefail; nix run . -- . | jq -e 'length == 0'"
 
+[coverage]
+summary = "nix run . -- --coverage [REPOSITORY]"
+detailed = "nix run . -- --coverage --detailed [REPOSITORY]"
+counts = "Supported catalog rules / all catalog rules for the extension's language. Counts are distinct rule IDs, not findings, files, or successful runs. Detailed mode lists each ID with its registered engines or unsupported. Checks outside the pinned catalog are excluded."
+discovery = "Uses the scan's ignore rules, but reads no source contents and starts no engines. Every observed suffix gets a row. A 0/0 row has no mapped catalog rules; 0/N means rules exist but none are supported for that suffix. Suffix matching is case-sensitive and does not infer a language from paths or contents. Extensionless files (including .gitignore) are grouped as (none)."
+
 [settings]
 file = "Put conarlint.toml in the scan root. Only this file is read; parent and nested configs have no effect. A missing or empty file uses ConarLint defaults."
 reference = "nix run . -- --settings-reference"

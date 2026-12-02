@@ -1,4 +1,5 @@
 mod catalog;
+mod coverage;
 mod findings;
 mod native;
 mod oxlint;
@@ -17,7 +18,7 @@ use std::{
 };
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
-const HELP: &str = "conarlint [--rule KEY] [REPOSITORY]\nPrint findings as JSON. Default directory: .; --rule filters by qualified rule ID.";
+const HELP: &str = "conarlint [--rule KEY] [REPOSITORY]\nPrint findings as JSON. Default directory: .; --rule filters by qualified rule ID.\nconarlint --coverage [--detailed] [REPOSITORY]\nList supported/catalog rules per extension without running analyzers.";
 
 fn sonar(
     bin: &str,
@@ -138,12 +139,14 @@ fn policy_bindings() -> Vec<(&'static str, &'static str, &'static str, &'static 
     bindings
 }
 
-fn dispatch(root: &Path, mut receive: impl FnMut(&Engine, Vec<Value>)) -> Result<()> {
+fn visit_files(
+    root: &Path,
+    config: &settings::Config,
+    mut visit: impl FnMut(&Path) -> Result<()>,
+) -> Result<()> {
     if !root.is_dir() {
         return Err(format!("not a directory: {}", root.display()).into());
     }
-    let config = settings::Config::load(root)?;
-    let mut inputs: BTreeMap<&str, Vec<String>> = BTreeMap::new();
     let config_error = |err| format!("{}: {err}", root.join(settings::FILE_NAME).display());
     let walker = WalkBuilder::new(root)
         .overrides(config.path_overrides(root).map_err(config_error)?)
@@ -160,16 +163,23 @@ fn dispatch(root: &Path, mut receive: impl FnMut(&Engine, Vec<Value>)) -> Result
         .build();
     for entry in walker {
         let entry = entry?;
-        if !entry.file_type().is_some_and(|t| t.is_file()) {
-            continue;
+        if entry.file_type().is_some_and(|t| t.is_file()) {
+            visit(entry.path())?;
         }
-        let path = entry.path();
+    }
+    Ok(())
+}
+
+fn dispatch(root: &Path, mut receive: impl FnMut(&Engine, Vec<Value>)) -> Result<()> {
+    let config = settings::Config::load(root)?;
+    let mut inputs: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+    visit_files(root, &config, |path| {
         let Some(lang) = path
             .extension()
             .and_then(|s| s.to_str())
             .and_then(settings::language)
         else {
-            continue;
+            return Ok(());
         };
         inputs.entry(lang).or_default().push(
             path.strip_prefix(root)?
@@ -177,14 +187,15 @@ fn dispatch(root: &Path, mut receive: impl FnMut(&Engine, Vec<Value>)) -> Result
                 .ok_or("non-UTF-8 source path")?
                 .to_owned(),
         );
-    }
+        Ok(())
+    })?;
     let supported: Vec<_> = policy_bindings()
         .into_iter()
         .map(|(lang, key, _, _)| (lang, key))
         .collect();
     let resolved = config
         .resolve(&inputs.keys().copied().collect(), &supported)
-        .map_err(config_error)?;
+        .map_err(|err| format!("{}: {err}", root.join(settings::FILE_NAME).display()))?;
     for paths in inputs.values_mut() {
         paths.sort();
     }
@@ -243,8 +254,7 @@ fn scan(root: &Path, selected: Option<&str>) -> Result<Vec<Value>> {
     Ok(reports.finish(selected))
 }
 
-fn engine_rules(root: &Path) -> Result<()> {
-    dispatch(root, |_, _| {})?;
+fn registered_rules() -> BTreeMap<&'static str, BTreeSet<String>> {
     let mut ids: BTreeMap<_, BTreeSet<_>> = BTreeMap::new();
     for e in ENGINES {
         for &lang in e.languages {
@@ -253,7 +263,12 @@ fn engine_rules(root: &Path) -> Result<()> {
                 .extend(e.checks.iter().map(|(key, _)| format!("{lang}:{key}")));
         }
     }
-    serde_json::to_writer(io::stdout().lock(), &ids)?;
+    ids
+}
+
+fn engine_rules(root: &Path) -> Result<()> {
+    dispatch(root, |_, _| {})?;
+    serde_json::to_writer(io::stdout().lock(), &registered_rules())?;
     println!();
     Ok(())
 }
@@ -266,6 +281,18 @@ fn run() -> Result<()> {
         .collect::<Vec<_>>()
         .as_slice()
     {
+        ["--coverage", tail @ ..] => {
+            let (detailed, paths) = match tail.strip_prefix(&["--detailed"]) {
+                Some(paths) => (true, paths),
+                None => (false, tail),
+            };
+            let path = match paths {
+                [] => ".",
+                [p] if !p.starts_with('-') => p,
+                _ => return Err(HELP.into()),
+            };
+            return coverage::report(&fs::canonicalize(path)?, detailed);
+        }
         ["--engine-rules", path] => return engine_rules(&fs::canonicalize(path)?),
         ["--settings-reference"] => {
             serde_json::to_writer_pretty(io::stdout().lock(), &settings::reference())?;

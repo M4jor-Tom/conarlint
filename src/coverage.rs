@@ -1,0 +1,99 @@
+use crate::{Result, catalog, registered_rules, settings, visit_files};
+use serde::Deserialize;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    io::{self, Write},
+    path::Path,
+};
+
+// Catalog applicability is broader than the extensions accepted for analysis.
+// Don't infer path-specific profiles (e.g. GitHub Actions) from a suffix alone.
+fn catalog_language(ext: &str) -> Option<&str> {
+    Some(match ext {
+        "pyi" | "pyw" => "python",
+        "rs" => "rust",
+        "sh" | "bash" => "shell",
+        "cc" | "cpp" | "cxx" | "hpp" | "hh" | "hxx" | "C" => "cpp",
+        "htm" | "html" => "web",
+        "kt" | "kts" => "kotlin",
+        "rb" => "ruby",
+        "yml" => "yaml",
+        "tf" => "terraform",
+        "ps1" | "psm1" | "psd1" => "powershell",
+        "vb" => "vbnet",
+        "txt" => "text",
+        "R" => "r",
+        "c" | "cs" | "css" | "dart" | "go" | "groovy" | "ipynb" | "java" | "json" | "php" | "r"
+        | "scala" | "swift" | "xml" | "yaml" | "abap" => ext,
+        _ => return settings::language(ext),
+    })
+}
+
+#[derive(Deserialize)]
+struct Annex {
+    #[serde(rename = "repoAliases")]
+    aliases: BTreeMap<String, String>,
+}
+
+impl Annex {
+    fn language<'a>(&'a self, repo: &'a str) -> &'a str {
+        self.aliases.get(repo).map_or(repo, String::as_str)
+    }
+}
+
+pub fn report(root: &Path, detailed: bool) -> Result<()> {
+    let mut extensions = BTreeSet::new();
+    visit_files(root, &settings::Config::load(root)?, |path| {
+        extensions.insert(path.extension().unwrap_or_default().to_owned());
+        Ok(())
+    })?;
+
+    let annex: Annex = toml::from_str(include_str!("../docs/annex.toml"))?;
+    let mut by_language = BTreeMap::new();
+    for key in catalog::keys() {
+        let (repo, _) = key.split_once(':').expect("qualified catalog key");
+        by_language
+            .entry(annex.language(repo))
+            .or_insert_with(Vec::new)
+            .push(key);
+    }
+    let mut providers = BTreeMap::new();
+    for (engine, keys) in registered_rules() {
+        for key in keys {
+            providers.entry(key).or_insert_with(Vec::new).push(engine);
+        }
+    }
+
+    let mut out = io::BufWriter::new(io::stdout().lock());
+    writeln!(out, "EXTENSION  SUPPORTED/CATALOG")?;
+    for ext in extensions {
+        let suffix = ext.to_str().unwrap_or("");
+        let label = if ext.is_empty() {
+            "(none)".to_owned()
+        } else if !suffix.is_empty()
+            && suffix
+                .chars()
+                .all(|c| !c.is_control() && !c.is_whitespace())
+        {
+            format!(".{suffix}")
+        } else {
+            format!(".{ext:?}")
+        };
+        let keys = catalog_language(suffix)
+            .and_then(|lang| by_language.get(annex.language(lang)))
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        let accepts = settings::language(suffix).is_some();
+        let engines = |key: &str| providers.get(key).filter(|_| accepts);
+        let supported = keys.iter().filter(|key| engines(key).is_some()).count();
+        writeln!(out, "{label}  {supported}/{}", keys.len())?;
+        if detailed {
+            for &key in keys {
+                let status = engines(key).map_or_else(|| "unsupported".to_owned(), |v| v.join(","));
+                writeln!(out, "  {key}  {status}")?;
+            }
+        }
+    }
+    out.flush()?;
+    Ok(())
+}
