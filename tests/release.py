@@ -20,6 +20,10 @@ def scan(repo, *args):
 with tempfile.TemporaryDirectory(prefix='scan repo with spaces ') as tmp:
     root = Path(tmp)
     assert scan(root) == ([], [])
+    typo = 'javascript:S12I'  # Capital I instead of the final digit in S121.
+    p = subprocess.run([binary, '--rule', typo, source / 'javascript/S121'], capture_output=True, text=True)
+    assert p.returncode == 2, f'unknown --rule {typo} exited {p.returncode}: {p.stdout!r} {p.stderr!r}'
+    assert not p.stdout and typo in p.stderr and 'unknown' in p.stderr.lower(), p
     shutil.copytree(source, root / 'goldens')
     (root / '.gitignore').write_text('ignored.py\n')
     (root / 'ignored.py').write_text('unseen = 1  \n')

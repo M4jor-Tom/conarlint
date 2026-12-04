@@ -324,6 +324,11 @@ fn run() -> Result<()> {
                 && r.split_once(':')
                     .is_some_and(|(a, b)| !a.is_empty() && !b.is_empty()) =>
         {
+            if !registered_rules().values().any(|ids| ids.contains(*r))
+                && !catalog::keys().any(|id| id == *r)
+            {
+                return Err(format!("unknown rule: {r}").into());
+            }
             (Some(*r), tail.first().copied().unwrap_or("."))
         }
         _ => return Err(HELP.into()),
