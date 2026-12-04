@@ -12,6 +12,7 @@ respect = [".gitignore", ".ignore", "conarlint.toml [[ignore]] paths"]
 skip = [".git", ".venv", "__pycache__", "node_modules", "file symlinks"]
 output = "Paths are relative to the scanned root. Lines start at 1. Columns, when present, are zero-based UTF-16 offsets with an exclusive end. An empty array means no findings."
 engine = "Each engine scans the files whose extensions it supports. Each finding names the winning engine. A shared canonical rule at the same normalized primary location appears once, with the highest-ranked reporter's message and location. Unmapped rule IDs remain distinct. File-level issues have no line or column."
+summarized = "nix run . -- --summarized [REPOSITORY] runs the normal scan and replaces JSON with the coverage table. Each row counts distinct catalog rules for that extension: passing / ran / in catalog. A rule passes if it ran and produced no findings on any file with that suffix. Scan errors produce no table."
 filter = "--rule filters the merged report. A qualified ID with no matching findings returns an empty array."
 trace = "CONARLINT_TRACE=1 nix run . -- /path/to/repo prints engine completion in execution order to stderr. An applicable engine failure is a scan error, not an empty report."
 exitCodes = { successIncludingFindings = 0, usageOrScanError = 2 }

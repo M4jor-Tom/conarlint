@@ -1,4 +1,4 @@
-"""Coverage is an inventory of registered catalog rules, not a findings report."""
+"""Extension tables: metadata-only coverage and a summarized scan."""
 import os
 from pathlib import Path
 import subprocess
@@ -53,3 +53,24 @@ with tempfile.TemporaryDirectory() as tmp:
     assert any(key.startswith('pythonbugs:') for key in groups['.py'])
     assert groups['.jsx']['javascript:S121'] == 'oxlint'
     assert groups['.pyi'].keys() == groups['.py'].keys()
+
+
+with tempfile.TemporaryDirectory() as tmp:
+    root = Path(tmp)
+    for name in ['a.js', 'b.js', 'ignored.ts']:
+        (root / name).write_text('if (ready) run();\n')
+    (root / 'clean.jsx').write_text('run();\n')
+    (root / 'stub.pyi').touch()
+    (root / 'README').touch()
+    # FileBytes fails on all scanned files but is not a catalog rule.
+    (root / 'conarlint.toml').write_text('[settings]\nmaxFileBytes = 1\n[[ignore]]\npath = "ignored.ts"\n')
+    p = subprocess.run([binary, '--summarized'], cwd=root, capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr
+    assert p.stdout.splitlines() == [
+        'EXTENSION  PASSING/RAN/CATALOG', '(none)  0/0/0', '.js  1/2/589', '.jsx  2/2/589',
+        '.pyi  0/0/543', '.toml  0/0/0',
+    ], p.stdout
+
+    (root / 'a.js').write_bytes(b'\xff')
+    p = subprocess.run([binary, '--summarized', root], capture_output=True, text=True)
+    assert p.returncode == 2 and not p.stdout and 'a.js' in p.stderr, (p.returncode, p.stdout, p.stderr)

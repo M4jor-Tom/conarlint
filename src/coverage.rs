@@ -1,4 +1,4 @@
-use crate::{Result, catalog, registered_rules, settings, visit_files};
+use crate::{Result, catalog, dispatch, registered_rules, settings, visit_files};
 use serde::Deserialize;
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -41,12 +41,33 @@ impl Annex {
     }
 }
 
-pub fn report(root: &Path, detailed: bool) -> Result<()> {
+#[derive(PartialEq)]
+pub enum Mode {
+    Coverage,
+    Detailed,
+    Summarized,
+}
+
+pub fn report(root: &Path, mode: Mode) -> Result<()> {
     let mut extensions = BTreeSet::new();
-    visit_files(root, &settings::Config::load(root)?, |path| {
+    let record = |path: &Path| {
         extensions.insert(path.extension().unwrap_or_default().to_owned());
         Ok(())
-    })?;
+    };
+    let mut failed = BTreeMap::new();
+    if mode == Mode::Summarized {
+        dispatch(root, record, |_, rows| {
+            for row in rows {
+                let path = Path::new(row["path"].as_str().unwrap());
+                failed
+                    .entry(path.extension().unwrap_or_default().to_owned())
+                    .or_insert_with(BTreeSet::new)
+                    .insert(row["rule"].as_str().unwrap().to_owned());
+            }
+        })?;
+    } else {
+        visit_files(root, &settings::Config::load(root)?, record)?;
+    }
 
     let annex: Annex = toml::from_str(include_str!("../docs/annex.toml"))?;
     let mut by_language = BTreeMap::new();
@@ -65,7 +86,12 @@ pub fn report(root: &Path, detailed: bool) -> Result<()> {
     }
 
     let mut out = io::BufWriter::new(io::stdout().lock());
-    writeln!(out, "EXTENSION  SUPPORTED/CATALOG")?;
+    let heading = if mode == Mode::Summarized {
+        "PASSING/RAN/CATALOG"
+    } else {
+        "SUPPORTED/CATALOG"
+    };
+    writeln!(out, "EXTENSION  {heading}")?;
     for ext in extensions {
         let suffix = ext.to_str().unwrap_or("");
         let label = if ext.is_empty() {
@@ -85,9 +111,19 @@ pub fn report(root: &Path, detailed: bool) -> Result<()> {
             .unwrap_or_default();
         let accepts = settings::language(suffix).is_some();
         let engines = |key: &str| providers.get(key).filter(|_| accepts);
-        let supported = keys.iter().filter(|key| engines(key).is_some()).count();
-        writeln!(out, "{label}  {supported}/{}", keys.len())?;
-        if detailed {
+        let supported = keys.iter().copied().filter(|key| engines(key).is_some());
+        write!(out, "{label}  ")?;
+        if mode == Mode::Summarized {
+            // Successful dispatch ran every registered check for every accepted suffix.
+            let failures = failed.get(&ext);
+            let passing = supported
+                .clone()
+                .filter(|key| failures.is_none_or(|ids| !ids.contains(*key)))
+                .count();
+            write!(out, "{passing}/")?;
+        }
+        writeln!(out, "{}/{}", supported.count(), keys.len())?;
+        if mode == Mode::Detailed {
             for &key in keys {
                 let status = engines(key).map_or_else(|| "unsupported".to_owned(), |v| v.join(","));
                 writeln!(out, "  {key}  {status}")?;

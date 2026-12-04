@@ -18,7 +18,7 @@ use std::{
 };
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
-const HELP: &str = "conarlint [--rule KEY] [REPOSITORY]\nPrint findings as JSON. Default directory: .; --rule filters by qualified rule ID.\nconarlint --coverage [--detailed] [REPOSITORY]\nList supported/catalog rules per extension without running analyzers.";
+const HELP: &str = "conarlint [--rule KEY] [REPOSITORY]\nPrint findings as JSON. Default directory: .; --rule filters by qualified rule ID.\nconarlint --summarized [REPOSITORY]\nRun the scan and list passing/ran/catalog rules per extension.\nconarlint --coverage [--detailed] [REPOSITORY]\nList supported/catalog rules per extension without running analyzers.";
 
 fn sonar(
     bin: &str,
@@ -170,10 +170,15 @@ fn visit_files(
     Ok(())
 }
 
-fn dispatch(root: &Path, mut receive: impl FnMut(&Engine, Vec<Value>)) -> Result<()> {
+fn dispatch(
+    root: &Path,
+    mut observe_path: impl FnMut(&Path) -> Result<()>,
+    mut receive: impl FnMut(&Engine, Vec<Value>),
+) -> Result<()> {
     let config = settings::Config::load(root)?;
     let mut inputs: BTreeMap<&str, Vec<String>> = BTreeMap::new();
     visit_files(root, &config, |path| {
+        observe_path(path)?;
         let Some(lang) = path
             .extension()
             .and_then(|s| s.to_str())
@@ -250,7 +255,7 @@ fn dispatch(root: &Path, mut receive: impl FnMut(&Engine, Vec<Value>)) -> Result
 
 fn scan(root: &Path, selected: Option<&str>) -> Result<Vec<Value>> {
     let mut reports = Reports::default();
-    dispatch(root, |e, rows| reports.add(e.name, rows))?;
+    dispatch(root, |_| Ok(()), |e, rows| reports.add(e.name, rows))?;
     Ok(reports.finish(selected))
 }
 
@@ -267,7 +272,7 @@ fn registered_rules() -> BTreeMap<&'static str, BTreeSet<String>> {
 }
 
 fn engine_rules(root: &Path) -> Result<()> {
-    dispatch(root, |_, _| {})?;
+    dispatch(root, |_| Ok(()), |_, _| {})?;
     serde_json::to_writer(io::stdout().lock(), &registered_rules())?;
     println!();
     Ok(())
@@ -281,17 +286,19 @@ fn run() -> Result<()> {
         .collect::<Vec<_>>()
         .as_slice()
     {
-        ["--coverage", tail @ ..] => {
-            let (detailed, paths) = match tail.strip_prefix(&["--detailed"]) {
-                Some(paths) => (true, paths),
-                None => (false, tail),
+        [flag @ ("--coverage" | "--summarized"), tail @ ..] => {
+            use coverage::Mode;
+            let (mode, paths) = match (*flag, tail) {
+                ("--coverage", ["--detailed", paths @ ..]) => (Mode::Detailed, paths),
+                ("--coverage", _) => (Mode::Coverage, tail),
+                _ => (Mode::Summarized, tail),
             };
             let path = match paths {
                 [] => ".",
                 [p] if !p.starts_with('-') => p,
                 _ => return Err(HELP.into()),
             };
-            return coverage::report(&fs::canonicalize(path)?, detailed);
+            return coverage::report(&fs::canonicalize(path)?, mode);
         }
         ["--engine-rules", path] => return engine_rules(&fs::canonicalize(path)?),
         ["--settings-reference"] => {
